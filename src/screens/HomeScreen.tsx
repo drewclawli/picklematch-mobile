@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -59,6 +60,7 @@ function GradientHeadline() {
 }
 
 export function HomeScreen() {
+  const navigation = useNavigation<any>();
   const { width } = useWindowDimensions();
   const [sessionCode, setSessionCode] = useState('');
   const isTablet = width >= 900;
@@ -148,7 +150,7 @@ export function HomeScreen() {
                   Start a new session for your courts or jump into an existing room with a code.
                 </Text>
 
-                <TouchableOpacity activeOpacity={0.92}>
+                <TouchableOpacity activeOpacity={0.92} onPress={() => navigation.navigate('Session', { mode: 'create' })}>
                   <LinearGradient
                     colors={gradients.accent}
                     start={{ x: 0, y: 0 }}
@@ -187,6 +189,7 @@ export function HomeScreen() {
                       style={styles.joinButton}
                       labelStyle={styles.joinButtonLabel}
                       disabled={sessionCode.length < 4}
+                      onPress={() => navigation.navigate('Session', { mode: 'join', code: sessionCode })}
                     >
                       Join
                     </Button>

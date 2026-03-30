@@ -1,4 +1,7 @@
+import type { Match as ScheduledMatch, CourtConfig, TeammatePair } from './lib/scheduler';
+
 export type SessionMode = 'create' | 'join';
+export type SessionTab = 'Setup' | 'Players' | 'Courts' | 'Wrap';
 
 export interface PlayerIdentity {
   id: string;
@@ -7,24 +10,14 @@ export interface PlayerIdentity {
   isGuest?: boolean;
 }
 
-export interface Match {
-  id: string;
-  courtNumber: number;
-  teamA: string[];
-  teamB: string[];
-  scoreA: number;
-  scoreB: number;
-  status: 'queued' | 'active' | 'finished';
-  startedAt?: string;
-  endedAt?: string;
-}
+export type Match = ScheduledMatch;
 
 export interface GameConfig {
-  sessionName: string;
-  courtCount: 1 | 2;
-  pointsToWin: 11 | 15 | 21;
-  winByTwo: boolean;
-  rotateBenchAfter: number;
+  gameDuration: 5 | 10 | 15;
+  totalTime: 30 | 45 | 60 | 90 | 120;
+  courts: 1 | 2;
+  courtConfigs: CourtConfig[];
+  teammatePairs: TeammatePair[];
 }
 
 export interface SessionSummary {
@@ -37,6 +30,25 @@ export interface SessionSummary {
   updatedAt: string;
 }
 
+export interface PlayerStanding {
+  player: string;
+  wins: number;
+  losses: number;
+  pointsFor: number;
+  pointsAgainst: number;
+  differential: number;
+  matchesPlayed: number;
+  winRate: number;
+}
+
 export type RootStackParamList = {
   Home: undefined;
+  Session: { mode?: SessionMode; code?: string } | undefined;
+};
+
+export type SessionTabParamList = {
+  Setup: undefined;
+  Players: undefined;
+  Courts: undefined;
+  Wrap: undefined;
 };

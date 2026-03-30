@@ -5,7 +5,9 @@ import { DarkTheme as NavigationDarkTheme, NavigationContainer } from '@react-na
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { PaperProvider } from 'react-native-paper';
 
+import { GameProvider } from './src/context/GameContext';
 import { HomeScreen } from './src/screens/HomeScreen';
+import { SessionScreen } from './src/screens/SessionScreen';
 import { paperTheme, theme } from './src/theme';
 import type { RootStackParamList } from './src/types';
 
@@ -27,19 +29,22 @@ const navigationTheme = {
 export default function App() {
   return (
     <PaperProvider theme={paperTheme}>
-      <NavigationContainer theme={navigationTheme}>
-        <StatusBar style="light" />
-        <Stack.Navigator
-          initialRouteName="Home"
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: theme.colors.background },
-            animation: 'fade',
-          }}
-        >
-          <Stack.Screen name="Home" component={HomeScreen} />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <GameProvider>
+        <NavigationContainer theme={navigationTheme}>
+          <StatusBar style="light" />
+          <Stack.Navigator
+            initialRouteName="Home"
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: theme.colors.background },
+              animation: 'fade',
+            }}
+          >
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Session" component={SessionScreen} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </GameProvider>
     </PaperProvider>
   );
 }
