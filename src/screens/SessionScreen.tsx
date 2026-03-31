@@ -13,16 +13,20 @@ import { PlayersScreen } from './PlayersScreen';
 import { SetupScreen } from './SetupScreen';
 import { WrapScreen } from './WrapScreen';
 
-const TABS: Array<{ key: SessionTab; icon: string; iconText: string }> = [
-  { key: 'Setup', icon: 'cog-outline', iconText: '⚙️' },
-  { key: 'Players', icon: 'account-group-outline', iconText: '👥' },
-  { key: 'Courts', icon: 'table-tennis', iconText: '🏓' },
-  { key: 'Wrap', icon: 'chart-box-outline', iconText: '📊' },
+const TABS: Array<{ key: SessionTab; icon: string }> = [
+  { key: 'Setup', icon: 'cog-outline' },
+  { key: 'Players', icon: 'account-group-outline' },
+  { key: 'Courts', icon: 'table-tennis' },
+  { key: 'Wrap', icon: 'chart-box-outline' },
 ];
 
-export function SessionScreen({ route }: NativeStackScreenProps<RootStackParamList, 'Session'>) {
+export function SessionScreen({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'Session'>) {
   const [activeTab, setActiveTab] = useState<SessionTab>('Setup');
   const { joinGame } = useGame();
+
+  const goBack = () => {
+    navigation.goBack();
+  };
 
   useEffect(() => {
     if (route.params?.code) {
@@ -35,8 +39,8 @@ export function SessionScreen({ route }: NativeStackScreenProps<RootStackParamLi
     <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
       <View style={styles.container}>
         <View style={styles.content}>
-          {activeTab === 'Setup' ? <SetupScreen navigation={{ navigate: setActiveTab }} /> : null}
-          {activeTab === 'Players' ? <PlayersScreen navigation={{ navigate: setActiveTab }} /> : null}
+          {activeTab === 'Setup' ? <SetupScreen navigation={{ navigate: setActiveTab }} goBack={goBack} /> : null}
+          {activeTab === 'Players' ? <PlayersScreen navigation={{ navigate: setActiveTab }} goBack={goBack} /> : null}
           {activeTab === 'Courts' ? <CourtsScreen /> : null}
           {activeTab === 'Wrap' ? <WrapScreen navigation={{ navigate: setActiveTab }} /> : null}
         </View>
@@ -52,7 +56,6 @@ export function SessionScreen({ route }: NativeStackScreenProps<RootStackParamLi
                     size={18}
                     color={active ? theme.colors.accent : theme.colors.textMuted}
                   />
-                  <Text style={[styles.tabEmoji, active && styles.tabEmojiActive]}>{tab.iconText}</Text>
                   <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.key}</Text>
                 </View>
               </TouchableOpacity>
@@ -90,8 +93,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.accent,
   },
-  tabEmoji: { fontSize: 14, opacity: 0.7 },
-  tabEmojiActive: { opacity: 1 },
   tabText: { color: theme.colors.textMuted, fontSize: 12, fontWeight: '700' },
   tabTextActive: { color: theme.colors.accent, fontWeight: '900' },
 });

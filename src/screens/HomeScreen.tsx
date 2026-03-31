@@ -217,6 +217,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   statsRow: {
+    flexDirection: 'row',
     gap: theme.spacing.sm,
   },
   statCard: {

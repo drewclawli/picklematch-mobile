@@ -11,7 +11,12 @@ const DURATION_OPTIONS = [10, 12, 15] as const;
 const COURT_OPTIONS = [1, 2] as const;
 const TYPE_OPTIONS = ['doubles', 'singles'] as const;
 
-export function SetupScreen({ navigation }: any) {
+type SetupScreenProps = {
+  navigation: { navigate: (tab: 'Setup' | 'Players') => void };
+  goBack: () => void;
+};
+
+export function SetupScreen({ navigation, goBack }: SetupScreenProps) {
   const { gameConfig, updateConfig } = useGame();
 
   return (
@@ -119,7 +124,7 @@ export function SetupScreen({ navigation }: any) {
       </Surface>
 
       <View style={styles.footerRow}>
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => navigation.navigate('Setup')}>
+        <TouchableOpacity style={styles.secondaryButton} onPress={goBack}>
           <Text style={styles.secondaryButtonText}>Back</Text>
         </TouchableOpacity>
         <TouchableOpacity activeOpacity={0.92} onPress={() => navigation.navigate('Players')}>

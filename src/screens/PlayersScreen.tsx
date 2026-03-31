@@ -16,7 +16,12 @@ const parseNames = (value: string) =>
 const QUICK_NAMES = ['Andrew', '小明', 'Iris', 'Maya', '阿華', 'Christine', 'Cleo', 'Theo'] as const;
 const MIN_PLAYERS = 4;
 
-export function PlayersScreen({ navigation }: any) {
+type PlayersScreenProps = {
+  navigation: { navigate: (tab: 'Setup' | 'Courts') => void };
+  goBack: () => void;
+};
+
+export function PlayersScreen({ navigation, goBack }: PlayersScreenProps) {
   const {
     players,
     gameConfig,
@@ -178,8 +183,8 @@ export function PlayersScreen({ navigation }: any) {
       </Surface>
 
       <View style={styles.footerRow}>
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => navigation.navigate('Setup')}>
-          <Text style={styles.secondaryButtonText}>Back to setup</Text>
+        <TouchableOpacity style={styles.secondaryButton} onPress={goBack}>
+          <Text style={styles.secondaryButtonText}>Back</Text>
         </TouchableOpacity>
         <TouchableOpacity
           activeOpacity={0.92}
