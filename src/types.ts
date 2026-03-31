@@ -13,7 +13,7 @@ export interface PlayerIdentity {
 export type Match = ScheduledMatch;
 
 export interface GameConfig {
-  gameDuration: 5 | 10 | 15;
+  gameDuration: 5 | 10 | 12 | 15;
   totalTime: 30 | 45 | 60 | 90 | 120;
   courts: 1 | 2;
   courtConfigs: CourtConfig[];

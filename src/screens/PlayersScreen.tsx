@@ -1,24 +1,40 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Alert, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Surface, Text } from 'react-native-paper';
 
 import { useGame } from '../context/GameContext';
 import { gradients, theme } from '../theme';
 
-const parseNames = (value: string) => value.split(/[\n,]+/).map((entry) => entry.trim()).filter(Boolean);
+const parseNames = (value: string) =>
+  value
+    .split(/[\n,]+/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+
+const QUICK_NAMES = ['Andrew', '小明', 'Iris', 'Maya', '阿華', 'Christine', 'Cleo', 'Theo'] as const;
 const MIN_PLAYERS = 4;
 
 export function PlayersScreen({ navigation }: any) {
-  const { width } = useWindowDimensions();
-  const isTablet = width >= 920;
-  const { gameCode, players, gameConfig, matches, addPlayer, addPlayersBatch, removePlayer, togglePair, startOrUpdateSession } = useGame();
+  const {
+    players,
+    gameConfig,
+    addPlayer,
+    addPlayersBatch,
+    removePlayer,
+    togglePair,
+    startOrUpdateSession,
+  } = useGame();
+  const [search, setSearch] = useState('');
   const [quickName, setQuickName] = useState('');
   const [batchNames, setBatchNames] = useState('');
-  const batchPreview = useMemo(() => parseNames(batchNames), [batchNames]);
-  const pairsCount = gameConfig.teammatePairs.length;
-  const ready = players.length >= MIN_PLAYERS;
+
+  const filteredPlayers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return players;
+    return players.filter((player) => player.toLowerCase().includes(q));
+  }, [players, search]);
 
   const partnerLookup = useMemo(() => {
     const lookup = new Map<string, string>();
@@ -29,13 +45,16 @@ export function PlayersScreen({ navigation }: any) {
     return lookup;
   }, [gameConfig.teammatePairs]);
 
-  const handleAdd = async () => {
-    const result = await addPlayer(quickName);
+  const batchPreview = useMemo(() => parseNames(batchNames), [batchNames]);
+  const ready = players.length >= MIN_PLAYERS;
+
+  const handleAdd = async (name: string) => {
+    const result = await addPlayer(name);
     if (!result.ok) {
       Alert.alert('Could not add player', result.error ?? 'Please try another name.');
       return;
     }
-    setQuickName('');
+    if (name === quickName) setQuickName('');
   };
 
   const handleBatchAdd = async () => {
@@ -49,104 +68,129 @@ export function PlayersScreen({ navigation }: any) {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <View style={styles.headerCard}>
-        {[
-          { label: 'Code', value: gameCode || '— — — — — —' },
-          { label: 'Roster', value: String(players.length) },
-          { label: 'Pairs', value: String(pairsCount) },
-          { label: 'Ready', value: ready ? 'Yes' : 'Need more' },
-        ].map((stat) => (
-          <Surface key={stat.label} style={styles.statCard} elevation={0}>
-            <Text style={styles.statLabel}>{stat.label}</Text>
-            <Text style={styles.statValue}>{stat.value}</Text>
-          </Surface>
-        ))}
-      </View>
+      <Text style={styles.title}>Who&apos;s playing today?</Text>
+      <Text style={styles.subtitle}>Build the roster, lock teammate pairs, then launch the session.</Text>
 
-      <View style={[styles.grid, isTablet && styles.gridTablet]}>
-        <View style={styles.leftCol}>
-          <Surface style={styles.panel} elevation={0}>
-            <Text style={styles.panelTitle}>Quick add</Text>
-            <View style={styles.quickAddRow}>
-              <View style={styles.inputShell}>
-                <MaterialCommunityIcons name="account-plus-outline" size={18} color={theme.colors.textMuted} />
-                <TextInput value={quickName} onChangeText={setQuickName} placeholder="Add player" placeholderTextColor={theme.colors.textMuted} style={styles.input} onSubmitEditing={() => void handleAdd()} />
+      <Surface style={styles.card} elevation={0}>
+        <View style={styles.searchBar}>
+          <MaterialCommunityIcons name="magnify" size={18} color={theme.colors.textMuted} />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search players..."
+            placeholderTextColor={theme.colors.textMuted}
+            style={styles.searchInput}
+          />
+          <TouchableOpacity style={styles.searchButton}>
+            <Text style={styles.searchButtonText}>Find</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.clearButton} onPress={() => setSearch('')}>
+            <MaterialCommunityIcons name="close" size={18} color={theme.colors.text} />
+          </TouchableOpacity>
+        </View>
+      </Surface>
+
+      <Surface style={styles.card} elevation={0}>
+        <Text style={styles.sectionLabel}>Quick add</Text>
+        <View style={styles.quickGrid}>
+          {QUICK_NAMES.map((name) => {
+            const exists = players.includes(name);
+            return (
+              <View key={name} style={[styles.quickChip, exists && styles.quickChipActive]}>
+                <TouchableOpacity style={styles.quickNameButton} onPress={() => void (exists ? removePlayer(name) : handleAdd(name))}>
+                  <Text style={[styles.quickChipText, exists && styles.quickChipTextActive]}>{name}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => void removePlayer(name)} style={styles.quickRemove}>
+                  <Text style={styles.quickRemoveText}>✕</Text>
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity style={styles.iconButton} onPress={() => void handleAdd()}>
-                <MaterialCommunityIcons name="plus" size={18} color="#04110a" />
-              </TouchableOpacity>
-            </View>
-          </Surface>
+            );
+          })}
+        </View>
+      </Surface>
 
-          <Surface style={styles.panel} elevation={0}>
-            <Text style={styles.panelTitle}>Batch add</Text>
-            <View style={styles.textAreaShell}>
-              <TextInput
-                value={batchNames}
-                onChangeText={setBatchNames}
-                placeholder="Maya\nTheo\nJules"
-                placeholderTextColor={theme.colors.textMuted}
-                multiline
-                textAlignVertical="top"
-                style={styles.textArea}
-              />
-            </View>
-            <TouchableOpacity style={styles.secondaryButton} onPress={() => void handleBatchAdd()}>
-              <Text style={styles.secondaryButtonText}>Add batch</Text>
-            </TouchableOpacity>
-          </Surface>
-
-          <Surface style={styles.panel} elevation={0}>
-            <Text style={styles.panelTitle}>Schedule pulse</Text>
-            <View style={styles.infoRow}><Text style={styles.infoLabel}>Minimum</Text><Text style={styles.infoValue}>{MIN_PLAYERS}</Text></View>
-            <View style={styles.infoRow}><Text style={styles.infoLabel}>Now</Text><Text style={styles.infoValue}>{players.length}</Text></View>
-            <View style={styles.infoRow}><Text style={styles.infoLabel}>Generate</Text><Text style={styles.infoValue}>{matches.length > 0 ? 'Refresh' : 'Ready'}</Text></View>
-            <TouchableOpacity activeOpacity={0.94} onPress={() => void startOrUpdateSession().then(() => navigation.navigate('Courts'))} disabled={!ready}>
-              <LinearGradient colors={ready ? gradients.accent : ['rgba(255,255,255,0.08)', 'rgba(255,255,255,0.08)']} style={[styles.ctaButton, !ready && styles.ctaButtonDisabled]}>
-                <Text style={[styles.ctaText, !ready && styles.ctaTextDisabled]}>{matches.length > 0 ? 'Update session' : 'Start session'}</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          </Surface>
+      <Surface style={styles.card} elevation={0}>
+        <Text style={styles.sectionLabel}>Add more players</Text>
+        <View style={styles.inputWrap}>
+          <TextInput
+            value={quickName}
+            onChangeText={setQuickName}
+            onSubmitEditing={() => void handleAdd(quickName)}
+            placeholder="Type a name and press Enter"
+            placeholderTextColor={theme.colors.textMuted}
+            style={styles.textInput}
+          />
         </View>
 
-        <View style={styles.rightCol}>
-          <Text style={styles.sectionTitle}>Roster</Text>
-          <View style={styles.playerList}>
-            {players.map((player) => {
-              const partner = partnerLookup.get(player);
-              return (
-                <Surface key={player} style={styles.playerCard} elevation={0}>
-                  <View style={styles.playerCardHeader}>
-                    <View>
-                      <Text style={styles.playerName}>{player}</Text>
-                      {partner ? <Text style={styles.partnerBadge}>Partner: {partner}</Text> : <Text style={styles.partnerPlaceholder}>Open pairing slot</Text>}
-                    </View>
-                    <TouchableOpacity onPress={() => void removePlayer(player)} style={styles.removeCircle}>
-                      <MaterialCommunityIcons name="close" size={18} color={theme.colors.text} />
-                    </TouchableOpacity>
-                  </View>
-                  <View style={styles.playerActions}>
-                    <TouchableOpacity style={styles.inlineButton} onPress={() => void togglePair(player)}>
-                      <MaterialCommunityIcons name={partner ? 'link-off' : 'link-variant'} size={16} color={theme.colors.text} />
-                      <Text style={styles.inlineButtonText}>{partner ? 'Unpair' : 'Pair / auto-pair'}</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.inlineButton} onPress={() => void removePlayer(player)}>
-                      <MaterialCommunityIcons name="trash-can-outline" size={16} color={theme.colors.text} />
-                      <Text style={styles.inlineButtonText}>Remove</Text>
-                    </TouchableOpacity>
-                  </View>
-                </Surface>
-              );
-            })}
-            {players.length === 0 ? (
-              <Surface style={styles.emptyCard} elevation={0}>
-                <MaterialCommunityIcons name="account-group-outline" size={22} color={theme.colors.textMuted} />
-                <Text style={styles.emptyTitle}>No players yet</Text>
-                <Text style={styles.emptyBody}>Add a few names and the mobile scheduler can build the night.</Text>
-              </Surface>
-            ) : null}
-          </View>
+        <Text style={styles.helperLabel}>or paste multiple names (comma or newline separated)</Text>
+        <View style={styles.bulkWrap}>
+          <TextInput
+            value={batchNames}
+            onChangeText={setBatchNames}
+            placeholder={'Andrew\n小明\nIris'}
+            placeholderTextColor={theme.colors.textMuted}
+            multiline
+            textAlignVertical="top"
+            style={styles.bulkInput}
+          />
         </View>
+
+        <TouchableOpacity style={styles.pairsButton} onPress={() => filteredPlayers.forEach((player) => void togglePair(player))}>
+          <Text style={styles.pairsButtonText}>Create teammate pairs</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.secondarySmallButton} onPress={() => void handleBatchAdd()}>
+          <Text style={styles.secondarySmallButtonText}>Add pasted names</Text>
+        </TouchableOpacity>
+      </Surface>
+
+      <Surface style={styles.card} elevation={0}>
+        <View style={styles.rosterHeader}>
+          <Text style={styles.sectionLabel}>Roster</Text>
+          <Text style={styles.rosterMeta}>{filteredPlayers.length} shown · {players.length} total</Text>
+        </View>
+        <View style={styles.rosterList}>
+          {filteredPlayers.map((player) => {
+            const partner = partnerLookup.get(player);
+            return (
+              <View key={player} style={styles.playerRow}>
+                <View style={styles.playerCopy}>
+                  <Text style={styles.playerName}>{player}</Text>
+                  <Text style={styles.playerMeta}>
+                    {partner ? `Paired with ${partner}` : 'No teammate pair yet'}
+                  </Text>
+                </View>
+                <View style={styles.playerActions}>
+                  <TouchableOpacity style={styles.inlineButton} onPress={() => void togglePair(player)}>
+                    <Text style={styles.inlineButtonText}>{partner ? 'Unpair' : 'Pair'}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.inlineDanger} onPress={() => void removePlayer(player)}>
+                    <Text style={styles.inlineDangerText}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            );
+          })}
+          {filteredPlayers.length === 0 ? (
+            <Text style={styles.emptyText}>No matching players yet.</Text>
+          ) : null}
+        </View>
+      </Surface>
+
+      <View style={styles.footerRow}>
+        <TouchableOpacity style={styles.secondaryButton} onPress={() => navigation.navigate('Setup')}>
+          <Text style={styles.secondaryButtonText}>Back to setup</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          activeOpacity={0.92}
+          disabled={!ready}
+          onPress={() => void startOrUpdateSession().then(() => navigation.navigate('Courts'))}
+          style={!ready ? styles.disabledWrap : undefined}
+        >
+          <LinearGradient colors={gradients.accent} style={styles.primaryButton}>
+            <Text style={styles.primaryButtonText}>Start the games! 🏓</Text>
+          </LinearGradient>
+        </TouchableOpacity>
       </View>
     </ScrollView>
   );
@@ -154,44 +198,185 @@ export function PlayersScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
-  content: { padding: theme.spacing.lg, gap: theme.spacing.lg },
-  headerCard: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
-  statCard: { flexGrow: 1, minWidth: 150, borderRadius: theme.radius.md, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.outline, padding: 16 },
-  statLabel: { color: theme.colors.textMuted, textTransform: 'uppercase', letterSpacing: 1.8, fontSize: 11 },
-  statValue: { color: theme.colors.text, fontSize: 22, fontWeight: '900', marginTop: 8 },
-  grid: { gap: theme.spacing.lg },
-  gridTablet: { flexDirection: 'row', alignItems: 'flex-start' },
-  leftCol: { flex: 0.92, gap: theme.spacing.md },
-  rightCol: { flex: 1.08, gap: theme.spacing.sm },
-  panel: { borderRadius: theme.radius.lg, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.outline, padding: theme.spacing.lg, gap: theme.spacing.md },
-  panelTitle: { color: theme.colors.text, fontSize: 18, fontWeight: '800' },
-  quickAddRow: { flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'center' },
-  inputShell: { flex: 1, minHeight: 52, borderRadius: theme.radius.pill, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.09)', paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm },
-  input: { flex: 1, color: theme.colors.text, fontSize: 16, paddingVertical: 0 },
-  iconButton: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.lime },
-  textAreaShell: { minHeight: 130, borderRadius: theme.radius.md, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.09)', padding: 14 },
-  textArea: { flex: 1, color: theme.colors.text, fontSize: 15, minHeight: 100 },
-  secondaryButton: { alignSelf: 'flex-start', borderRadius: theme.radius.pill, paddingHorizontal: 18, paddingVertical: 11, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  secondaryButtonText: { color: theme.colors.text, fontWeight: '700' },
-  infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  infoLabel: { color: theme.colors.textSecondary, fontSize: 14 },
-  infoValue: { color: theme.colors.text, fontWeight: '800' },
-  ctaButton: { marginTop: theme.spacing.sm, minHeight: 54, borderRadius: theme.radius.pill, alignItems: 'center', justifyContent: 'center' },
-  ctaButtonDisabled: { opacity: 0.5 },
-  ctaText: { color: '#04110a', fontWeight: '900', fontSize: 16 },
-  ctaTextDisabled: { color: theme.colors.textSecondary },
-  sectionTitle: { color: theme.colors.text, fontSize: 24, fontWeight: '900', marginBottom: 4 },
-  playerList: { gap: theme.spacing.sm },
-  playerCard: { borderRadius: theme.radius.md, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.outline, padding: 16, gap: 14 },
-  playerCardHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.sm },
-  playerName: { color: theme.colors.text, fontSize: 18, fontWeight: '800' },
-  partnerBadge: { marginTop: 6, color: theme.colors.lime, fontWeight: '700' },
-  partnerPlaceholder: { marginTop: 6, color: theme.colors.textSecondary },
-  removeCircle: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' },
-  playerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
-  inlineButton: { borderRadius: theme.radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.09)', backgroundColor: 'rgba(255,255,255,0.04)', paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  inlineButtonText: { color: theme.colors.text, fontWeight: '700' },
-  emptyCard: { borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.outline, backgroundColor: theme.colors.surface, alignItems: 'center', padding: 28, gap: 10 },
-  emptyTitle: { color: theme.colors.text, fontSize: 18, fontWeight: '800' },
-  emptyBody: { color: theme.colors.textSecondary, textAlign: 'center', lineHeight: 22 },
+  content: { padding: theme.spacing.md, paddingBottom: theme.spacing.xxl, gap: theme.spacing.md },
+  title: { color: theme.colors.text, fontSize: 30, lineHeight: 34, fontWeight: '900' },
+  subtitle: { color: theme.colors.textSecondary, fontSize: 15, lineHeight: 22 },
+  card: {
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.lg,
+    gap: theme.spacing.md,
+  },
+  searchBar: {
+    minHeight: 50,
+    borderRadius: theme.radius.pill,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    backgroundColor: theme.colors.surfaceSoft,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  searchInput: { flex: 1, color: theme.colors.text, fontSize: 15, paddingVertical: 0 },
+  searchButton: {
+    minHeight: 34,
+    paddingHorizontal: 14,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.accentBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchButtonText: { color: theme.colors.accent, fontSize: 13, fontWeight: '800' },
+  clearButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+  },
+  sectionLabel: {
+    color: theme.colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 1.8,
+  },
+  quickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
+  quickChip: {
+    width: '31%',
+    minWidth: 104,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    backgroundColor: theme.colors.surfaceSoft,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+  },
+  quickChipActive: {
+    borderColor: theme.colors.accent,
+    backgroundColor: theme.colors.accentBg,
+  },
+  quickNameButton: { flex: 1 },
+  quickChipText: { color: theme.colors.text, fontSize: 14, fontWeight: '800' },
+  quickChipTextActive: { color: theme.colors.accent },
+  quickRemove: {
+    marginLeft: 8,
+    width: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickRemoveText: { color: theme.colors.textSecondary, fontSize: 12, fontWeight: '900' },
+  inputWrap: {
+    minHeight: 50,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    backgroundColor: theme.colors.surfaceSoft,
+    paddingHorizontal: 14,
+    justifyContent: 'center',
+  },
+  textInput: { color: theme.colors.text, fontSize: 15, paddingVertical: 0 },
+  helperLabel: { color: theme.colors.textSecondary, fontSize: 13 },
+  bulkWrap: {
+    minHeight: 120,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    backgroundColor: theme.colors.surfaceSoft,
+    padding: 14,
+  },
+  bulkInput: { minHeight: 90, color: theme.colors.text, fontSize: 15 },
+  pairsButton: {
+    minHeight: 46,
+    borderRadius: theme.radius.pill,
+    borderWidth: 1,
+    borderColor: theme.colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.accentBg,
+  },
+  pairsButtonText: { color: theme.colors.accent, fontWeight: '900', fontSize: 14 },
+  secondarySmallButton: {
+    alignSelf: 'flex-start',
+    minHeight: 42,
+    paddingHorizontal: 16,
+    borderRadius: theme.radius.pill,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.surfaceSoft,
+  },
+  secondarySmallButtonText: { color: theme.colors.text, fontWeight: '800' },
+  rosterHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  rosterMeta: { color: theme.colors.textMuted, fontSize: 12 },
+  rosterList: { gap: theme.spacing.sm },
+  playerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing.sm,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    backgroundColor: theme.colors.surfaceSoft,
+    padding: 14,
+  },
+  playerCopy: { flex: 1 },
+  playerName: { color: theme.colors.text, fontSize: 16, fontWeight: '800' },
+  playerMeta: { color: theme.colors.textSecondary, marginTop: 4, fontSize: 13 },
+  playerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  inlineButton: {
+    minHeight: 34,
+    paddingHorizontal: 12,
+    borderRadius: theme.radius.pill,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inlineButtonText: { color: theme.colors.text, fontSize: 13, fontWeight: '800' },
+  inlineDanger: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+  },
+  inlineDangerText: { color: theme.colors.textSecondary, fontSize: 13, fontWeight: '900' },
+  emptyText: { color: theme.colors.textSecondary, fontSize: 14, lineHeight: 20 },
+  footerRow: { flexDirection: 'row', gap: theme.spacing.sm },
+  secondaryButton: {
+    flex: 1,
+    minHeight: 52,
+    borderRadius: theme.radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    backgroundColor: theme.colors.surface,
+  },
+  secondaryButtonText: { color: theme.colors.text, fontSize: 15, fontWeight: '800' },
+  primaryButton: {
+    minHeight: 52,
+    paddingHorizontal: 18,
+    borderRadius: theme.radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryButtonText: { color: theme.colors.black, fontSize: 15, fontWeight: '900' },
+  disabledWrap: { opacity: 0.45 },
 });

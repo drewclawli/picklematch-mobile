@@ -1,18 +1,25 @@
 import { MD3DarkTheme, configureFonts } from 'react-native-paper';
 
 const palette = {
-  background: '#090e1a',
-  surface: 'rgba(15, 23, 42, 0.72)',
-  surfaceStrong: 'rgba(15, 23, 42, 0.92)',
-  surfaceSoft: 'rgba(148, 163, 184, 0.08)',
-  outline: 'rgba(148, 163, 184, 0.18)',
-  text: 'rgba(255,255,255,0.92)',
-  textSecondary: 'rgba(255,255,255,0.58)',
-  textMuted: 'rgba(255,255,255,0.35)',
-  lime: '#84cc16',
-  emerald: '#10b981',
-  glow: 'rgba(132, 204, 22, 0.28)',
+  background: '#0f1117',
+  surface: '#1a1b21',
+  surfaceStrong: '#1d1f26',
+  surfaceSoft: '#15171d',
+  outline: '#2a2b31',
+  text: '#ffffff',
+  textSecondary: '#9ca3af',
+  textMuted: '#6b7280',
+  accent: '#7cdda4',
+  lime: '#7cdda4',
+  emerald: '#98efbd',
+  accentDark: '#0f1f17',
+  blueBadge: '#3b82f6',
+  blueBadgeBg: 'rgba(59, 130, 246, 0.18)',
+  accentBg: 'rgba(124, 221, 164, 0.16)',
+  accentBgStrong: 'rgba(124, 221, 164, 0.24)',
   danger: '#ef4444',
+  dangerBg: 'rgba(239, 68, 68, 0.14)',
+  black: '#04110a',
 };
 
 export const theme = {
@@ -22,21 +29,21 @@ export const theme = {
     xs: 8,
     sm: 12,
     md: 16,
-    lg: 24,
-    xl: 32,
+    lg: 20,
+    xl: 28,
     xxl: 40,
   },
   radius: {
-    sm: 14,
-    md: 20,
-    lg: 28,
+    sm: 10,
+    md: 14,
+    lg: 18,
     pill: 999,
   },
   typography: {
-    hero: 42,
+    hero: 34,
     title: 24,
     body: 16,
-    caption: 13,
+    caption: 12,
   },
 };
 
@@ -45,18 +52,18 @@ export const paperTheme = {
   roundness: theme.radius.md,
   colors: {
     ...MD3DarkTheme.colors,
-    primary: palette.lime,
-    secondary: palette.emerald,
+    primary: palette.accent,
+    secondary: palette.blueBadge,
     background: palette.background,
-    surface: '#101828',
-    surfaceVariant: '#172033',
-    onPrimary: '#04110a',
-    onSecondary: '#04110a',
+    surface: palette.surface,
+    surfaceVariant: palette.surfaceSoft,
+    onPrimary: palette.black,
+    onSecondary: palette.text,
     onBackground: palette.text,
     onSurface: palette.text,
     onSurfaceVariant: palette.textSecondary,
-    outline: 'rgba(255,255,255,0.12)',
-    backdrop: 'rgba(9,14,26,0.82)',
+    outline: palette.outline,
+    backdrop: 'rgba(15, 17, 23, 0.82)',
     error: palette.danger,
   },
   fonts: configureFonts({
@@ -74,10 +81,8 @@ export const paperTheme = {
 };
 
 export const gradients = {
-  accent: [palette.lime, palette.emerald] as const,
-  heroGlow: ['rgba(132, 204, 22, 0.28)', 'rgba(16, 185, 129, 0.02)'] as const,
-  backgroundOrbA: ['rgba(132, 204, 22, 0.18)', 'rgba(132, 204, 22, 0)'] as const,
-  backgroundOrbB: ['rgba(16, 185, 129, 0.15)', 'rgba(16, 185, 129, 0)'] as const,
+  accent: [palette.accent, '#98efbd'] as const,
+  header: ['#7cdda4', '#6ec992'] as const,
 };
 
 export type AppTheme = typeof theme;

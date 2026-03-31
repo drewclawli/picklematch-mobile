@@ -1,105 +1,116 @@
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Surface, Text } from 'react-native-paper';
 
 import { useGame } from '../context/GameContext';
-import { theme } from '../theme';
+import { gradients, theme } from '../theme';
 
 const teamLabel = (team: string[]) => team.join(' · ');
 
-export function WrapScreen() {
-  const { standings, matches, matchScores, players } = useGame();
+export function WrapScreen({ navigation }: any) {
+  const { standings, matches, matchScores, resetSession } = useGame();
 
   const completedMatches = useMemo(
     () => [...matches].filter((match) => matchScores.has(match.id)).reverse(),
     [matchScores, matches],
   );
-  const leader = standings[0];
-  const totalPoints = Array.from(matchScores.values()).reduce((sum, score) => sum + score.team1 + score.team2, 0);
-  const latest = completedMatches[0];
-  const roomVibe = matchScores.size === 0 ? 'Quiet start.' : matchScores.size < 4 ? 'Still loose — one run flips it.' : 'Fully humming. Real club-night energy.';
+
+  const csvText = useMemo(() => {
+    const header = 'rank,player,wins,losses,pts_for,pts_against,diff';
+    const rows = standings.map(
+      (entry, index) =>
+        `${index + 1},${entry.player},${entry.wins},${entry.losses},${entry.pointsFor},${entry.pointsAgainst},${entry.differential}`,
+    );
+    return [header, ...rows].join('\n');
+  }, [standings]);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Surface style={styles.hero} elevation={0}>
-        <View style={styles.heroHeader}>
-          <View style={styles.crownWrap}>
-            <MaterialCommunityIcons name="crown" size={22} color={theme.colors.lime} />
+      <Surface style={styles.heroCard} elevation={0}>
+        <Text style={styles.heroEyebrow}>Wrap</Text>
+        <Text style={styles.heroTitle}>Session Complete</Text>
+        <Text style={styles.heroBody}>Final standings and reported scores from tonight&apos;s run.</Text>
+      </Surface>
+
+      <Surface style={styles.card} elevation={0}>
+        <View style={styles.cardHeader}>
+          <Text style={styles.cardLabel}>Leaderboard</Text>
+          <TouchableOpacity onPress={() => Alert.alert('CSV preview', csvText || 'No standings yet.') }>
+            <Text style={styles.exportLink}>export csv</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.tableHeader}>
+          <Text style={[styles.headerCell, styles.rankCol]}>#</Text>
+          <Text style={[styles.headerCell, styles.playerCol]}>Player</Text>
+          <Text style={styles.headerCell}>W</Text>
+          <Text style={styles.headerCell}>L</Text>
+          <Text style={styles.headerCell}>PF</Text>
+          <Text style={styles.headerCell}>PA</Text>
+          <Text style={styles.headerCell}>+/-</Text>
+        </View>
+
+        {standings.map((entry, index) => (
+          <View key={entry.player} style={[styles.tableRow, index % 2 === 1 && styles.tableRowAlt]}>
+            <Text style={[styles.rowCell, styles.rankCol]}>{index + 1}</Text>
+            <Text style={[styles.rowCell, styles.playerCol]} numberOfLines={1}>{entry.player}</Text>
+            <Text style={styles.rowCell}>{entry.wins}</Text>
+            <Text style={styles.rowCell}>{entry.losses}</Text>
+            <Text style={styles.rowCell}>{entry.pointsFor}</Text>
+            <Text style={styles.rowCell}>{entry.pointsAgainst}</Text>
+            <Text style={[styles.rowCell, entry.differential >= 0 ? styles.positiveDiff : styles.negativeDiff]}>
+              {entry.differential >= 0 ? '+' : ''}{entry.differential}
+            </Text>
           </View>
-          <View style={styles.heroCopy}>
-            <Text style={styles.heroEyebrow}>Winner</Text>
-            <Text style={styles.heroTitle}>{leader?.player ?? 'Finish a match to crown the board'}</Text>
-            {leader ? <Text style={styles.heroMeta}>{leader.wins}-{leader.losses} · {Math.round(leader.winRate * 100)}% WR · {leader.differential >= 0 ? '+' : ''}{leader.differential} diff</Text> : null}
-          </View>
-        </View>
+        ))}
 
-        <View style={styles.statsGrid}>
-          {[
-            { label: 'Completed', value: matchScores.size },
-            { label: 'Players', value: players.length },
-            { label: 'Points', value: totalPoints },
-            { label: 'Latest', value: latest ? `Court ${latest.court}` : '—' },
-          ].map((item) => (
-            <View key={item.label} style={styles.statTile}>
-              <Text style={styles.statTileLabel}>{item.label}</Text>
-              <Text style={styles.statTileValue}>{item.value}</Text>
-            </View>
-          ))}
-        </View>
+        {standings.length === 0 ? <Text style={styles.emptyText}>Leaderboard appears once scores are reported.</Text> : null}
       </Surface>
 
-      <Surface style={styles.pulseCard} elevation={0}>
-        <Text style={styles.sectionTitle}>Night pulse</Text>
-        <View style={styles.pulseGrid}>
-          <View style={styles.pulseTile}><Text style={styles.pulseLabel}>Leader</Text><Text style={styles.pulseValue}>{leader?.player ?? 'No winner yet'}</Text></View>
-          <View style={styles.pulseTile}><Text style={styles.pulseLabel}>Recent match</Text><Text style={styles.pulseValue}>{latest ? `${teamLabel(latest.team1)} vs ${teamLabel(latest.team2)}` : 'No completed match yet.'}</Text></View>
-          <View style={styles.pulseTile}><Text style={styles.pulseLabel}>Room vibe</Text><Text style={styles.pulseValue}>{roomVibe}</Text></View>
-        </View>
-      </Surface>
-
-      <Surface style={styles.sectionCard} elevation={0}>
-        <Text style={styles.sectionTitle}>Leaderboard</Text>
-        <View style={styles.listColumn}>
-          {standings.map((entry, index) => (
-            <View key={entry.player} style={styles.rankRow}>
-              <View style={styles.rankBadge}><Text style={styles.rankBadgeText}>{index + 1}</Text></View>
-              <View style={styles.rankInfo}>
-                <Text style={styles.rankName}>{entry.player}</Text>
-                <Text style={styles.rankMeta}>{entry.wins}-{entry.losses} · {Math.round(entry.winRate * 100)}% WR · {entry.differential >= 0 ? '+' : ''}{entry.differential}</Text>
-              </View>
-            </View>
-          ))}
-          {standings.length === 0 ? <Text style={styles.emptyText}>Standings appear once scores land.</Text> : null}
-        </View>
-      </Surface>
-
-      <Surface style={styles.sectionCard} elevation={0}>
-        <Text style={styles.sectionTitle}>Completed matches</Text>
-        <View style={styles.listColumn}>
+      <Surface style={styles.card} elevation={0}>
+        <Text style={styles.cardLabel}>Score summary</Text>
+        <View style={styles.summaryList}>
           {completedMatches.map((match) => {
             const score = matchScores.get(match.id);
             if (!score) return null;
+            const team1Won = score.team1 >= score.team2;
+            const team2Won = score.team2 > score.team1;
             return (
-              <View key={match.id} style={styles.matchHistoryCard}>
-                <Text style={styles.matchHistoryTitle}>Court {match.court} · {match.clockStartTime ?? `${match.startTime}m slot`}</Text>
-                <Text style={styles.matchHistoryLine}>{teamLabel(match.team1)} — {score.team1}</Text>
-                <Text style={styles.matchHistoryLine}>{teamLabel(match.team2)} — {score.team2}</Text>
+              <View key={match.id} style={styles.summaryCard}>
+                <Text style={styles.summaryMeta}>Court {match.court} · {match.clockStartTime ?? `${match.startTime} min`}</Text>
+                <View style={styles.summaryRow}>
+                  <Text style={[styles.summaryTeam, team1Won && styles.summaryWinner]}>
+                    {teamLabel(match.team1)} — {score.team1}
+                  </Text>
+                </View>
+                <View style={styles.summaryRow}>
+                  <Text style={[styles.summaryTeam, team2Won && styles.summaryWinner]}>
+                    {teamLabel(match.team2)} — {score.team2}
+                  </Text>
+                </View>
+                <Text style={styles.reportedText}>✓ reported</Text>
               </View>
             );
           })}
-          {completedMatches.length === 0 ? <Text style={styles.emptyText}>Completed matches will collect here.</Text> : null}
+          {completedMatches.length === 0 ? <Text style={styles.emptyText}>No scores reported yet.</Text> : null}
         </View>
       </Surface>
 
-      <View style={styles.actionRow}>
-        <TouchableOpacity style={styles.actionButton}>
-          <MaterialCommunityIcons name="share-variant-outline" size={18} color={theme.colors.text} />
-          <Text style={styles.actionButtonText}>Share</Text>
+      <View style={styles.footerRow}>
+        <TouchableOpacity activeOpacity={0.92} onPress={() => Alert.alert('CSV preview', csvText || 'No standings yet.') }>
+          <LinearGradient colors={gradients.accent} style={styles.primaryButton}>
+            <Text style={styles.primaryButtonText}>Export csv</Text>
+          </LinearGradient>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.actionButton}>
-          <MaterialCommunityIcons name="text-box-search-outline" size={18} color={theme.colors.text} />
-          <Text style={styles.actionButtonText}>Recap</Text>
+        <TouchableOpacity
+          style={styles.resetButton}
+          onPress={() => {
+            resetSession();
+            navigation.navigate('Setup');
+          }}
+        >
+          <Text style={styles.resetButtonText}>Reset session</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -108,37 +119,71 @@ export function WrapScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
-  content: { padding: theme.spacing.lg, gap: theme.spacing.lg },
-  hero: { borderRadius: theme.radius.lg, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.outline, padding: theme.spacing.lg, gap: theme.spacing.lg },
-  heroHeader: { flexDirection: 'row', gap: theme.spacing.md, alignItems: 'center' },
-  crownWrap: { width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(132,204,22,0.12)', alignItems: 'center', justifyContent: 'center' },
-  heroCopy: { flex: 1 },
-  heroEyebrow: { color: theme.colors.textMuted, textTransform: 'uppercase', letterSpacing: 1.8, fontSize: 12 },
-  heroTitle: { color: theme.colors.text, fontSize: 28, fontWeight: '900', marginTop: 4 },
-  heroMeta: { color: theme.colors.textSecondary, fontSize: 14, marginTop: 6 },
-  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
-  statTile: { flexGrow: 1, minWidth: 140, borderRadius: theme.radius.md, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', padding: 16 },
-  statTileLabel: { color: theme.colors.textMuted, fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.6 },
-  statTileValue: { color: theme.colors.text, fontSize: 22, fontWeight: '900', marginTop: 8 },
-  pulseCard: { borderRadius: theme.radius.lg, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.outline, padding: theme.spacing.lg, gap: theme.spacing.md },
-  sectionTitle: { color: theme.colors.text, fontSize: 20, fontWeight: '900' },
-  pulseGrid: { gap: theme.spacing.sm },
-  pulseTile: { borderRadius: theme.radius.md, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', padding: 16 },
-  pulseLabel: { color: theme.colors.textMuted, textTransform: 'uppercase', letterSpacing: 1.6, fontSize: 11 },
-  pulseValue: { color: theme.colors.text, fontWeight: '700', marginTop: 8, lineHeight: 22 },
-  sectionCard: { borderRadius: theme.radius.lg, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.outline, padding: theme.spacing.lg, gap: theme.spacing.md },
-  listColumn: { gap: theme.spacing.sm },
-  rankRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, borderRadius: theme.radius.md, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', padding: 14 },
-  rankBadge: { width: 34, height: 34, borderRadius: 17, backgroundColor: theme.colors.lime, alignItems: 'center', justifyContent: 'center' },
-  rankBadgeText: { color: '#04110a', fontWeight: '900' },
-  rankInfo: { flex: 1 },
-  rankName: { color: theme.colors.text, fontSize: 16, fontWeight: '800' },
-  rankMeta: { color: theme.colors.textSecondary, marginTop: 4 },
-  matchHistoryCard: { borderRadius: theme.radius.md, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', padding: 14, gap: 6 },
-  matchHistoryTitle: { color: theme.colors.text, fontWeight: '800' },
-  matchHistoryLine: { color: theme.colors.textSecondary },
-  emptyText: { color: theme.colors.textSecondary, lineHeight: 22 },
-  actionRow: { flexDirection: 'row', gap: theme.spacing.sm },
-  actionButton: { flex: 1, minHeight: 50, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
-  actionButtonText: { color: theme.colors.text, fontWeight: '800' },
+  content: { padding: theme.spacing.md, paddingBottom: theme.spacing.xxl, gap: theme.spacing.md },
+  heroCard: {
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.lg,
+    gap: 8,
+  },
+  heroEyebrow: { color: theme.colors.textSecondary, fontSize: 12, textTransform: 'uppercase', letterSpacing: 1.8, fontWeight: '700' },
+  heroTitle: { color: theme.colors.text, fontSize: 30, lineHeight: 34, fontWeight: '900' },
+  heroBody: { color: theme.colors.textSecondary, fontSize: 15, lineHeight: 22 },
+  card: {
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.lg,
+    gap: theme.spacing.md,
+  },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  cardLabel: { color: theme.colors.textSecondary, fontSize: 12, textTransform: 'uppercase', letterSpacing: 1.8, fontWeight: '700' },
+  exportLink: { color: theme.colors.accent, fontSize: 13, fontWeight: '800' },
+  tableHeader: { flexDirection: 'row', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.outline },
+  headerCell: { flex: 0.75, color: theme.colors.textSecondary, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
+  rankCol: { flex: 0.5 },
+  playerCol: { flex: 2.1 },
+  tableRow: { flexDirection: 'row', alignItems: 'center', minHeight: 40, borderRadius: 8, paddingVertical: 6 },
+  tableRowAlt: { backgroundColor: theme.colors.surfaceSoft },
+  rowCell: { flex: 0.75, color: theme.colors.text, fontSize: 13, fontWeight: '700' },
+  positiveDiff: { color: theme.colors.accent },
+  negativeDiff: { color: '#fca5a5' },
+  summaryList: { gap: theme.spacing.sm },
+  summaryCard: {
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    backgroundColor: theme.colors.surfaceSoft,
+    padding: theme.spacing.md,
+    gap: 8,
+  },
+  summaryMeta: { color: theme.colors.textMuted, fontSize: 12, fontWeight: '700' },
+  summaryRow: { flexDirection: 'row', alignItems: 'center' },
+  summaryTeam: { color: theme.colors.text, fontSize: 14, lineHeight: 20, fontWeight: '700' },
+  summaryWinner: { color: theme.colors.accent },
+  reportedText: { color: theme.colors.accent, fontSize: 12, fontWeight: '800' },
+  emptyText: { color: theme.colors.textSecondary, fontSize: 14, lineHeight: 20 },
+  footerRow: { flexDirection: 'row', gap: theme.spacing.sm },
+  primaryButton: {
+    minHeight: 52,
+    paddingHorizontal: 18,
+    borderRadius: theme.radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryButtonText: { color: theme.colors.black, fontSize: 15, fontWeight: '900' },
+  resetButton: {
+    flex: 1,
+    minHeight: 52,
+    borderRadius: theme.radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(239,68,68,0.42)',
+    backgroundColor: theme.colors.dangerBg,
+  },
+  resetButtonText: { color: '#fca5a5', fontSize: 15, fontWeight: '900' },
 });
