@@ -127,20 +127,16 @@ export function CourtsScreen() {
       const live = currentMatches.get(config.courtNumber);
       const next = nextMatches.get(config.courtNumber);
 
-      // Separate into "active" (live + next, always visible) and "upcoming" (carousel)
-      const activeMatches = queue.filter((m) => {
-        const isLive = live?.id === m.id;
-        const isNext = next?.id === m.id;
-        const isDone = matchScores.has(m.id);
-        return isLive || isNext || isDone;
-      });
+      // Active = Live + Next + Done (always visible in main section)
+      const liveId = live?.id;
+      const nextId = next?.id;
+      const scoredIds = new Set(queue.filter((m) => matchScores.has(m.id)).map((m) => m.id));
 
-      const upcomingMatches = queue.filter((m) => {
-        const isLive = live?.id === m.id;
-        const isNext = next?.id === m.id;
-        const isDone = matchScores.has(m.id);
-        return !isLive && !isNext && !isDone;
-      });
+      const activeMatches = queue.filter((m) => m.id === liveId || m.id === nextId || scoredIds.has(m.id));
+
+      // Upcoming = Later matches only (carousel)
+      const activeIdSet = new Set(activeMatches.map((m) => m.id));
+      const upcomingMatches = queue.filter((m) => !activeIdSet.has(m.id));
 
       return { config, queue, live, next, activeMatches, upcomingMatches };
     });
