@@ -1,10 +1,9 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Surface, Text } from 'react-native-paper';
 
 import { useGame } from '../context/GameContext';
-import { gradients, theme } from '../theme';
+import { theme } from '../theme';
 
 const teamLabel = (team: string[]) => team.join(' · ');
 
@@ -42,41 +41,41 @@ export function CourtsScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      {/* Header info strip — matches web */}
       <Surface style={styles.headerStrip} elevation={0}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.headerLabel}>Courts</Text>
-          <Text style={styles.headerCode}>{gameCode || 'SESSION'}</Text>
-          <Text style={styles.headerMeta}>{players.length} players</Text>
-          <Text style={styles.headerMeta}>{matchScores.size} done</Text>
+        <View style={styles.headerTopRow}>
+          <View style={styles.codeBlock}>
+            <Text style={styles.codeLabel}>Game code</Text>
+            <Text style={styles.codeValue}>{gameCode || 'SESSION'}</Text>
+          </View>
+          <View style={styles.headerActions}>
+            <TouchableOpacity style={styles.shareButton}>
+              <Text style={styles.shareButtonText}>Share</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.playingButton}>
+              <Text style={styles.playingButtonText}>I&apos;m playing</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-        <View style={styles.headerActions}>
-          <TouchableOpacity style={styles.headerBtn}>
-            <Text style={styles.headerBtnText}>Share</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.headerBtnPrimary}>
-            <Text style={styles.headerBtnPrimaryText}>I'm playing</Text>
-          </TouchableOpacity>
+        <Text style={styles.headerMeta}>{players.length} players live in this session</Text>
+      </Surface>
+
+      <Surface style={styles.statsBar} elevation={0}>
+        <View style={styles.statItem}>
+          <Text style={styles.statLabel}>Live:</Text>
+          <Text style={styles.statValue}>{counts.live}</Text>
+        </View>
+        <Text style={styles.statDivider}>|</Text>
+        <View style={styles.statItem}>
+          <Text style={styles.statLabel}>Next:</Text>
+          <Text style={styles.statValue}>{counts.next}</Text>
+        </View>
+        <Text style={styles.statDivider}>|</Text>
+        <View style={styles.statItem}>
+          <Text style={styles.statLabel}>Done:</Text>
+          <Text style={styles.statValue}>{counts.done}</Text>
         </View>
       </Surface>
 
-      {/* Stats bar — horizontal, matching web */}
-      <View style={styles.statsBar}>
-        <View style={styles.statItem}>
-          <Text style={styles.statLabel}>Live</Text>
-          <Text style={styles.statValueGreen}>{counts.live}</Text>
-        </View>
-        <View style={styles.statItem}>
-          <Text style={styles.statLabel}>Next</Text>
-          <Text style={styles.statValueBlue}>{counts.next}</Text>
-        </View>
-        <View style={styles.statItem}>
-          <Text style={styles.statLabel}>Done</Text>
-          <Text style={styles.statValueGray}>{counts.done}</Text>
-        </View>
-      </View>
-
-      {/* Court cards — vertical list matching web layout */}
       {gameConfig.courtConfigs.map((config) => {
         const courtNumber = config.courtNumber;
         const queue = matches.filter((m) => m.court === courtNumber);
@@ -86,28 +85,22 @@ export function CourtsScreen() {
 
         return (
           <Surface key={courtNumber} style={styles.courtCard} elevation={0}>
-            {/* Court header — matches web: title + "Live match" + done count + "Playing" pill */}
             <View style={styles.courtHeader}>
               <View>
                 <Text style={styles.courtTitle}>Court {courtNumber}</Text>
-                <Text style={styles.courtSubtitle}>Live match</Text>
+                <Text style={styles.courtSubtitle}>{live ? 'Live match' : 'Ready for next match'}</Text>
               </View>
               <View style={styles.courtHeaderRight}>
                 <Text style={styles.courtDone}>{doneCount} done</Text>
-                {live && (
-                  <View style={styles.playingPill}>
-                    <Text style={styles.playingPillText}>Playing</Text>
-                  </View>
-                )}
+                <View style={[styles.statusPill, live ? styles.statusPillLive : styles.statusPillIdle]}>
+                  <Text style={[styles.statusPillText, live ? styles.statusPillTextLive : styles.statusPillTextIdle]}>
+                    {live ? 'Playing' : 'Waiting'}
+                  </Text>
+                </View>
               </View>
             </View>
 
-            {queue.length === 0 ? (
-              <Text style={styles.emptyText}>No schedule yet. Start the games from the Players tab first.</Text>
-            ) : null}
-
-            {/* Live match score entry — shown at top of court, matching web */}
-            {live && (() => {
+            {live ? (() => {
               const score = draftScores[live.id] ?? {
                 team1: live.score?.team1?.toString() ?? '',
                 team2: live.score?.team2?.toString() ?? '',
@@ -136,58 +129,52 @@ export function CourtsScreen() {
                       onChangeText={(value) => updateDraft(live.id, 'team2', value)}
                     />
                   </View>
-                  <TouchableOpacity activeOpacity={0.92} onPress={() => void confirmScore(live.id)}>
-                    <LinearGradient colors={gradients.accent} style={styles.confirmButton}>
-                      <Text style={styles.confirmButtonText}>Confirm & next</Text>
-                    </LinearGradient>
+                  <TouchableOpacity activeOpacity={0.92} style={styles.confirmButton} onPress={() => void confirmScore(live.id)}>
+                    <Text style={styles.confirmButtonText}>Confirm & next</Text>
                   </TouchableOpacity>
                 </View>
               );
-            })()}
+            })() : null}
 
-            {/* Match queue — vertical scrollable list, matching web */}
+            {!live && queue.length === 0 ? (
+              <Text style={styles.emptyText}>No schedule yet. Start the session from the Players tab first.</Text>
+            ) : null}
+
             <View style={styles.queueList}>
               {queue.map((match) => {
                 const isLive = live?.id === match.id;
                 const isNext = next?.id === match.id;
                 const isDone = matchScores.has(match.id);
 
-                let badgeLabel: string;
-                let statusText: string;
-                let badgeStyle: ViewStyle;
-                let badgeTextStyle: any;
+                let badgeStyle = styles.badgeLater;
+                let badgeTextStyle = styles.badgeLaterText;
+                let badgeLabel = 'Later';
+                let statusText = 'Scheduled';
 
-                if (isDone) {
-                  badgeLabel = 'Done';
-                  statusText = 'Completed';
-                  badgeStyle = styles.badgeDone;
-                  badgeTextStyle = styles.badgeDoneText;
-                } else if (isLive) {
-                  badgeLabel = 'Live';
-                  statusText = 'Playing now';
+                if (isLive) {
                   badgeStyle = styles.badgeLive;
                   badgeTextStyle = styles.badgeLiveText;
+                  badgeLabel = 'Live';
+                  statusText = 'Playing now';
                 } else if (isNext) {
-                  badgeLabel = 'Next';
-                  statusText = 'Up next';
                   badgeStyle = styles.badgeNext;
                   badgeTextStyle = styles.badgeNextText;
-                } else {
-                  badgeLabel = 'Later';
-                  statusText = 'Scheduled';
-                  badgeStyle = styles.badgeLater;
-                  badgeTextStyle = styles.badgeLaterText;
+                  badgeLabel = 'Next';
+                  statusText = 'Up next';
+                } else if (isDone) {
+                  badgeStyle = styles.badgeDone;
+                  badgeTextStyle = styles.badgeDoneText;
+                  badgeLabel = 'Done';
+                  statusText = 'Reported';
                 }
 
                 return (
                   <View key={match.id} style={styles.queueItem}>
-                    <View style={styles.queueItemHeader}>
+                    <View style={styles.queueTopRow}>
                       <View style={[styles.queueBadge, badgeStyle]}>
                         <Text style={badgeTextStyle}>{badgeLabel}</Text>
                       </View>
-                      <Text style={styles.queueMatchId}>
-                        C{courtNumber}-{match.id.replace(/[^0-9]/g, '').slice(-2) || match.id}
-                      </Text>
+                      <Text style={styles.queueMatchId}>Match {match.id.replace(/[^0-9]/g, '').slice(-2) || match.id}</Text>
                     </View>
                     <Text style={styles.queueTeam}>{teamLabel(match.team1)}</Text>
                     <Text style={styles.queueTeam}>{teamLabel(match.team2)}</Text>
@@ -203,78 +190,75 @@ export function CourtsScreen() {
   );
 }
 
-import type { ViewStyle } from 'react-native';
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
   content: { padding: theme.spacing.md, paddingBottom: theme.spacing.xxl, gap: theme.spacing.md },
-
-  // Header strip — matches web "Courts | code | players | done" + Share/I'm playing
   headerStrip: {
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.outline,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.xl,
     padding: theme.spacing.lg,
-    gap: theme.spacing.md,
+    gap: theme.spacing.sm,
   },
-  headerLeft: { gap: 2 },
-  headerLabel: {
+  headerTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+  },
+  codeBlock: { flex: 1, gap: 4 },
+  codeLabel: {
     color: theme.colors.textSecondary,
     fontSize: 12,
     textTransform: 'uppercase',
-    letterSpacing: 1.8,
+    letterSpacing: 1.6,
     fontWeight: '700',
   },
-  headerCode: { color: theme.colors.accent, fontSize: 28, fontWeight: '900', marginTop: 2 },
-  headerMeta: { color: theme.colors.textSecondary, fontSize: 13, fontWeight: '600' },
+  codeValue: { color: theme.colors.accent, fontSize: 28, fontWeight: '900' },
   headerActions: { flexDirection: 'row', gap: theme.spacing.sm },
-  headerBtn: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: theme.radius.pill,
+  shareButton: {
+    minHeight: 42,
+    paddingHorizontal: 16,
+    borderRadius: theme.radius.md,
     borderWidth: 1,
     borderColor: theme.colors.outline,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.subtleBg,
   },
-  headerBtnText: { color: theme.colors.text, fontSize: 14, fontWeight: '800' },
-  headerBtnPrimary: {
-    flex: 1,
-    minHeight: 44,
+  shareButtonText: { color: theme.colors.text, fontSize: 14, fontWeight: '800' },
+  playingButton: {
+    minHeight: 42,
+    paddingHorizontal: 16,
     borderRadius: theme.radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: theme.colors.accent,
   },
-  headerBtnPrimaryText: { color: theme.colors.black, fontSize: 14, fontWeight: '900' },
-
-  // Stats bar — horizontal, matching web
+  playingButtonText: { color: theme.colors.black, fontSize: 14, fontWeight: '900' },
+  headerMeta: { color: theme.colors.textSecondary, fontSize: 13, fontWeight: '600' },
   statsBar: {
-    flexDirection: 'row',
-    gap: theme.spacing.md,
-  },
-  statItem: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 4,
-  },
-  statLabel: {
-    color: theme.colors.textSecondary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  statValueGreen: { color: theme.colors.accent, fontSize: 20, fontWeight: '900' },
-  statValueBlue: { color: '#93c5fd', fontSize: 20, fontWeight: '900' },
-  statValueGray: { color: theme.colors.textMuted, fontSize: 20, fontWeight: '900' },
-
-  // Court card
-  courtCard: {
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.outline,
     borderRadius: theme.radius.lg,
+    paddingVertical: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+  },
+  statItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  statLabel: { color: theme.colors.textSecondary, fontSize: 15, fontWeight: '700' },
+  statValue: { color: theme.colors.accent, fontSize: 18, fontWeight: '900' },
+  statDivider: { color: theme.colors.textMuted, fontSize: 16, fontWeight: '700' },
+  courtCard: {
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    borderRadius: theme.radius.xl,
     padding: theme.spacing.lg,
     gap: theme.spacing.md,
   },
@@ -287,20 +271,21 @@ const styles = StyleSheet.create({
   courtSubtitle: { color: theme.colors.textSecondary, fontSize: 14, marginTop: 2, fontWeight: '600' },
   courtHeaderRight: { alignItems: 'flex-end', gap: 6 },
   courtDone: { color: theme.colors.textSecondary, fontSize: 13, fontWeight: '700' },
-  playingPill: {
+  statusPill: {
     paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.accent,
   },
-  playingPillText: { color: theme.colors.black, fontSize: 11, fontWeight: '900', textTransform: 'uppercase' },
-
-  // Score entry block — matches web score input area
+  statusPillLive: { backgroundColor: theme.colors.liveGreen },
+  statusPillIdle: { backgroundColor: theme.colors.subtleBg, borderWidth: 1, borderColor: theme.colors.outline },
+  statusPillText: { fontSize: 11, fontWeight: '900', textTransform: 'uppercase' },
+  statusPillTextLive: { color: theme.colors.black },
+  statusPillTextIdle: { color: theme.colors.textSecondary },
   scoreEntry: {
-    backgroundColor: theme.colors.surfaceSoft,
+    backgroundColor: theme.colors.subtleBg,
     borderWidth: 1,
     borderColor: theme.colors.outline,
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.lg,
     padding: theme.spacing.md,
     gap: theme.spacing.sm,
   },
@@ -329,21 +314,20 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: theme.colors.accent,
     marginTop: 4,
   },
   confirmButtonText: { color: theme.colors.black, fontSize: 14, fontWeight: '900' },
-
-  // Match queue list — vertical, matching web
-  queueList: { gap: 1 },
+  queueList: { gap: theme.spacing.sm },
   queueItem: {
-    backgroundColor: theme.colors.surfaceSoft,
-    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.subtleBg,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
     borderColor: theme.colors.outline,
     padding: theme.spacing.md,
     gap: 4,
   },
-  queueItemHeader: {
+  queueTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -351,21 +335,19 @@ const styles = StyleSheet.create({
   },
   queueBadge: {
     paddingHorizontal: 10,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
-  badgeLive: { backgroundColor: theme.colors.accent },
+  badgeLive: { backgroundColor: theme.colors.liveGreen },
   badgeLiveText: { color: theme.colors.black, fontSize: 11, fontWeight: '900' },
-  badgeNext: { backgroundColor: 'rgba(59,130,246,0.15)' },
-  badgeNextText: { color: '#93c5fd', fontSize: 11, fontWeight: '900' },
-  badgeLater: { backgroundColor: theme.colors.surface },
+  badgeNext: { backgroundColor: theme.colors.blueBadgeBg },
+  badgeNextText: { color: theme.colors.blueBadge, fontSize: 11, fontWeight: '900' },
+  badgeLater: { backgroundColor: theme.colors.surfaceStrong },
   badgeLaterText: { color: theme.colors.textSecondary, fontSize: 11, fontWeight: '900' },
-  badgeDone: { backgroundColor: theme.colors.accentBg },
+  badgeDone: { backgroundColor: theme.colors.accentBgStrong },
   badgeDoneText: { color: theme.colors.accent, fontSize: 11, fontWeight: '900' },
   queueMatchId: { color: theme.colors.textMuted, fontSize: 12, fontWeight: '700' },
   queueTeam: { color: theme.colors.text, fontSize: 15, fontWeight: '700' },
   queueStatus: { color: theme.colors.textSecondary, fontSize: 12, fontWeight: '600', marginTop: 2 },
-
-  // Empty state
   emptyText: { color: theme.colors.textSecondary, fontSize: 14, lineHeight: 20 },
 });

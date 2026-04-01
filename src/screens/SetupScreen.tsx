@@ -1,13 +1,12 @@
 import React from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Surface, Text } from 'react-native-paper';
 
 import { useGame } from '../context/GameContext';
-import { gradients, theme } from '../theme';
+import { theme } from '../theme';
 
 const DURATION_OPTIONS = [10, 12, 15] as const;
+const TOTAL_TIME_OPTIONS = [60, 90, 120] as const;
 const COURT_OPTIONS = [1, 2] as const;
 const TYPE_OPTIONS = ['doubles', 'singles'] as const;
 
@@ -22,15 +21,12 @@ export function SetupScreen({ navigation, goBack }: SetupScreenProps) {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.title}>Set up your club night</Text>
-      <Text style={styles.subtitle}>
-        Match the session timing and court format before you add the player list.
-      </Text>
 
       <Surface style={styles.card} elevation={0}>
-        <Text style={styles.cardLabel}>Session details</Text>
+        <Text style={styles.cardTitle}>Session details</Text>
 
         <View style={styles.sectionBlock}>
-          <Text style={styles.sectionTitle}>Choose game duration:</Text>
+          <Text style={styles.sectionLabel}>Game duration</Text>
           <View style={styles.pillRow}>
             {DURATION_OPTIONS.map((duration) => {
               const active = gameConfig.gameDuration === duration;
@@ -40,7 +36,7 @@ export function SetupScreen({ navigation, goBack }: SetupScreenProps) {
                   style={[styles.pill, active && styles.pillActive]}
                   onPress={() => void updateConfig({ gameDuration: duration })}
                 >
-                  <Text style={[styles.pillText, active && styles.pillTextActive]}>{duration} min</Text>
+                  <Text style={[styles.pillText, active && styles.pillTextActive]}>{duration} MIN</Text>
                 </TouchableOpacity>
               );
             })}
@@ -48,25 +44,36 @@ export function SetupScreen({ navigation, goBack }: SetupScreenProps) {
         </View>
 
         <View style={styles.sectionBlock}>
-          <Text style={styles.sectionTitle}>Total session time:</Text>
-          <View style={styles.totalTimeChip}>
-            <Text style={styles.totalTimeValue}>{gameConfig.totalTime} min</Text>
+          <Text style={styles.sectionLabel}>Total session time:</Text>
+          <View style={styles.pillRow}>
+            {TOTAL_TIME_OPTIONS.map((minutes) => {
+              const active = gameConfig.totalTime === minutes;
+              return (
+                <TouchableOpacity
+                  key={minutes}
+                  style={[styles.pill, active && styles.pillActive]}
+                  onPress={() => void updateConfig({ totalTime: minutes })}
+                >
+                  <Text style={[styles.pillText, active && styles.pillTextActive]}>{minutes} MIN</Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
       </Surface>
 
       <Surface style={styles.card} elevation={0}>
-        <Text style={styles.cardLabel}>Game format</Text>
+        <Text style={styles.cardTitle}>Game format</Text>
 
         <View style={styles.sectionBlock}>
-          <Text style={styles.sectionTitle}>Number of courts:</Text>
+          <Text style={styles.sectionLabel}>Number of courts</Text>
           <View style={styles.pillRow}>
             {COURT_OPTIONS.map((courtCount) => {
               const active = gameConfig.courts === courtCount;
               return (
                 <TouchableOpacity
                   key={courtCount}
-                  style={[styles.pill, active && styles.pillActive]}
+                  style={[styles.pill, styles.numberPill, active && styles.pillActive]}
                   onPress={() =>
                     void updateConfig({
                       courts: courtCount,
@@ -86,40 +93,34 @@ export function SetupScreen({ navigation, goBack }: SetupScreenProps) {
           </View>
         </View>
 
-        <View style={styles.sectionBlock}>
-          <Text style={styles.sectionTitle}>Courts type:</Text>
-          <View style={styles.typeColumn}>
-            {gameConfig.courtConfigs.map((config) => (
-              <View key={config.courtNumber} style={styles.courtRow}>
-                <View style={styles.courtHeadingRow}>
-                  <MaterialCommunityIcons name="tennis-ball" size={16} color={theme.colors.accent} />
-                  <Text style={styles.courtTitle}>Court {config.courtNumber}</Text>
-                </View>
-                <View style={styles.pillRow}>
-                  {TYPE_OPTIONS.map((type) => {
-                    const active = config.type === type;
-                    return (
-                      <TouchableOpacity
-                        key={`${config.courtNumber}-${type}`}
-                        style={[styles.pill, styles.flexPill, active && styles.pillActive]}
-                        onPress={() =>
-                          void updateConfig({
-                            courtConfigs: gameConfig.courtConfigs.map((entry) =>
-                              entry.courtNumber === config.courtNumber ? { ...entry, type } : entry,
-                            ),
-                          })
-                        }
-                      >
-                        <Text style={[styles.pillText, active && styles.pillTextActive]}>
-                          {type === 'doubles' ? 'Doubles' : 'Singles'}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
+        <View style={styles.courtsColumn}>
+          {gameConfig.courtConfigs.map((config) => (
+            <View key={config.courtNumber} style={styles.courtBlock}>
+              <Text style={styles.courtLabel}>Court {config.courtNumber}</Text>
+              <View style={styles.pillRow}>
+                {TYPE_OPTIONS.map((type) => {
+                  const active = config.type === type;
+                  return (
+                    <TouchableOpacity
+                      key={`${config.courtNumber}-${type}`}
+                      style={[styles.pill, styles.flexPill, active && styles.pillActive]}
+                      onPress={() =>
+                        void updateConfig({
+                          courtConfigs: gameConfig.courtConfigs.map((entry) =>
+                            entry.courtNumber === config.courtNumber ? { ...entry, type } : entry,
+                          ),
+                        })
+                      }
+                    >
+                      <Text style={[styles.pillText, active && styles.pillTextActive]}>
+                        {type === 'doubles' ? 'DOUBLES' : 'SINGLES'}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
-            ))}
-          </View>
+            </View>
+          ))}
         </View>
       </Surface>
 
@@ -127,10 +128,8 @@ export function SetupScreen({ navigation, goBack }: SetupScreenProps) {
         <TouchableOpacity style={styles.secondaryButton} onPress={goBack}>
           <Text style={styles.secondaryButtonText}>Back</Text>
         </TouchableOpacity>
-        <TouchableOpacity activeOpacity={0.92} onPress={() => navigation.navigate('Players')}>
-          <LinearGradient colors={gradients.accent} style={styles.primaryButton}>
-            <Text style={styles.primaryButtonText}>Next: Add players →</Text>
-          </LinearGradient>
+        <TouchableOpacity activeOpacity={0.92} style={styles.primaryButton} onPress={() => navigation.navigate('Players')}>
+          <Text style={styles.primaryButtonText}>Next: Add players →</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -140,36 +139,35 @@ export function SetupScreen({ navigation, goBack }: SetupScreenProps) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
   content: { padding: theme.spacing.md, paddingBottom: theme.spacing.xxl, gap: theme.spacing.md },
-  title: { color: theme.colors.text, fontSize: 30, lineHeight: 34, fontWeight: '900' },
-  subtitle: { color: theme.colors.textSecondary, fontSize: 15, lineHeight: 22 },
+  title: { color: theme.colors.text, fontSize: 28, lineHeight: 32, fontWeight: '900' },
   card: {
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.outline,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.xl,
     padding: theme.spacing.lg,
     gap: theme.spacing.lg,
   },
-  cardLabel: {
-    color: theme.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 1.8,
+  cardTitle: {
+    color: theme.colors.text,
+    fontSize: 20,
+    fontWeight: '800',
   },
   sectionBlock: { gap: theme.spacing.sm },
-  sectionTitle: { color: theme.colors.text, fontSize: 16, fontWeight: '800' },
+  sectionLabel: { color: theme.colors.textSecondary, fontSize: 14, fontWeight: '700' },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
   pill: {
-    minWidth: 72,
     minHeight: 42,
     paddingHorizontal: 16,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.surfaceSoft,
+    backgroundColor: theme.colors.subtleBg,
     borderWidth: 1,
     borderColor: theme.colors.outline,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  numberPill: {
+    minWidth: 56,
   },
   flexPill: { flex: 1 },
   pillActive: {
@@ -184,29 +182,16 @@ const styles = StyleSheet.create({
   pillTextActive: {
     color: theme.colors.black,
   },
-  totalTimeChip: {
-    alignSelf: 'flex-start',
-    minHeight: 44,
-    paddingHorizontal: 18,
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.accentBgStrong,
-    borderWidth: 1,
-    borderColor: theme.colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  totalTimeValue: { color: theme.colors.accent, fontSize: 15, fontWeight: '900' },
-  typeColumn: { gap: theme.spacing.md },
-  courtRow: {
+  courtsColumn: { gap: theme.spacing.md },
+  courtBlock: {
     gap: theme.spacing.sm,
     padding: theme.spacing.md,
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
     borderColor: theme.colors.outline,
-    backgroundColor: theme.colors.surfaceSoft,
+    backgroundColor: theme.colors.subtleBg,
   },
-  courtHeadingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  courtTitle: { color: theme.colors.text, fontSize: 15, fontWeight: '800' },
+  courtLabel: { color: theme.colors.text, fontSize: 15, fontWeight: '800' },
   footerRow: { flexDirection: 'row', gap: theme.spacing.sm },
   secondaryButton: {
     flex: 1,
@@ -216,7 +201,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: theme.colors.outline,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.subtleBg,
   },
   secondaryButtonText: { color: theme.colors.text, fontSize: 15, fontWeight: '800' },
   primaryButton: {
@@ -225,6 +210,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: theme.colors.accent,
   },
   primaryButtonText: { color: theme.colors.black, fontSize: 15, fontWeight: '900' },
 });

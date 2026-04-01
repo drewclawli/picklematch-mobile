@@ -20,9 +20,9 @@ const navigationTheme = {
     background: theme.colors.background,
     card: theme.colors.background,
     border: 'transparent',
-    primary: theme.colors.lime,
+    primary: theme.colors.accent,
     text: theme.colors.text,
-    notification: theme.colors.emerald,
+    notification: theme.colors.liveGreen,
   },
 };
 

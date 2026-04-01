@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -9,18 +10,18 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
 import { Surface, Text } from 'react-native-paper';
 
-import { gradients, theme } from '../theme';
+import { theme } from '../theme';
 
 const STATS = [
-  { label: 'Total matches', value: '368k+' },
-  { label: 'Club nights run', value: '14.2k' },
-  { label: 'Avg. setup time', value: '60 sec' },
+  { label: 'Sessions run', value: '14.2k' },
+  { label: 'Matches played', value: '368k+' },
+  { label: 'Setup time', value: '60 sec' },
 ] as const;
+
+const logo = require('../../assets/icon.png');
 
 export function HomeScreen() {
   const navigation = useNavigation<any>();
@@ -32,67 +33,64 @@ export function HomeScreen() {
         behavior={Platform.select({ ios: 'padding', android: undefined })}
         style={styles.flex}
       >
-        <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-          <LinearGradient colors={gradients.header} style={styles.brandStrip}>
-            <Text style={styles.brandTitle}>PICKLEBALLMATCH</Text>
-            <Text style={styles.brandSubtitle}>Casual club-night utility</Text>
-          </LinearGradient>
+        <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <View style={styles.heroBlock}>
+            <View style={styles.logoWrap}>
+              <Image source={logo} style={styles.logo} resizeMode="contain" />
+            </View>
+            <Text style={styles.brandTitle}>PickleballMatch.fun</Text>
+            <Text style={styles.brandSubtitle}>Run your club night with the same clean live flow as the web app.</Text>
+          </View>
 
-          <Surface style={styles.heroCard} elevation={0}>
-            <Text style={styles.eyebrow}>Club night flow</Text>
-            <Text style={styles.heroTitle}>Run a smoother pickleball session.</Text>
-            <Text style={styles.heroBody}>
-              Create a fresh room for tonight or jump back in with a code. Same dark UI,
-              same live leaderboard feel as the web app.
-            </Text>
+          <TouchableOpacity
+            activeOpacity={0.92}
+            onPress={() => navigation.navigate('Session', { mode: 'create' })}
+          >
+            <Surface style={styles.primaryCard} elevation={0}>
+              <Text style={styles.primaryCardEyebrow}>Start fresh</Text>
+              <Text style={styles.primaryCardTitle}>CREATE A SESSION</Text>
+              <Text style={styles.primaryCardBody}>Build tonight&apos;s courts, players, and rotations in seconds.</Text>
+            </Surface>
+          </TouchableOpacity>
 
-            <TouchableOpacity
-              activeOpacity={0.92}
-              onPress={() => navigation.navigate('Session', { mode: 'create' })}
-            >
-              <LinearGradient colors={gradients.accent} style={styles.primaryButton}>
-                <MaterialCommunityIcons name="plus-circle-outline" size={20} color={theme.colors.black} />
-                <Text style={styles.primaryButtonText}>CREATE A SESSION</Text>
-              </LinearGradient>
-            </TouchableOpacity>
+          <Surface style={styles.secondaryCard} elevation={0}>
+            <Text style={styles.secondaryCardEyebrow}>Jump back in</Text>
+            <Text style={styles.secondaryCardTitle}>JOIN WITH A CODE</Text>
+            <Text style={styles.secondaryCardBody}>Enter a game code to sync into an existing live session.</Text>
 
-            <View style={styles.joinCard}>
-              <Text style={styles.joinLabel}>JOIN WITH A CODE</Text>
-              <View style={styles.joinRow}>
-                <View style={styles.codeInputWrap}>
-                  <MaterialCommunityIcons name="keyboard-outline" size={18} color={theme.colors.textMuted} />
-                  <TextInput
-                    value={sessionCode}
-                    onChangeText={(value) =>
-                      setSessionCode(value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))
-                    }
-                    placeholder="ENTER CODE"
-                    placeholderTextColor={theme.colors.textMuted}
-                    autoCapitalize="characters"
-                    autoCorrect={false}
-                    style={styles.codeInput}
-                    maxLength={6}
-                    selectionColor={theme.colors.accent}
-                  />
-                </View>
-                <TouchableOpacity
-                  activeOpacity={0.92}
-                  style={[styles.joinButton, sessionCode.length < 4 && styles.joinButtonDisabled]}
-                  disabled={sessionCode.length < 4}
-                  onPress={() => navigation.navigate('Session', { mode: 'join', code: sessionCode })}
-                >
-                  <Text style={styles.joinButtonText}>JOIN</Text>
-                </TouchableOpacity>
+            <View style={styles.joinRow}>
+              <View style={styles.codeInputWrap}>
+                <TextInput
+                  value={sessionCode}
+                  onChangeText={(value) =>
+                    setSessionCode(value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))
+                  }
+                  placeholder="ENTER CODE"
+                  placeholderTextColor={theme.colors.textMuted}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  style={styles.codeInput}
+                  maxLength={6}
+                  selectionColor={theme.colors.accent}
+                />
               </View>
+              <TouchableOpacity
+                activeOpacity={0.92}
+                style={[styles.joinButton, sessionCode.length < 4 && styles.joinButtonDisabled]}
+                disabled={sessionCode.length < 4}
+                onPress={() => navigation.navigate('Session', { mode: 'join', code: sessionCode })}
+              >
+                <Text style={styles.joinButtonText}>JOIN</Text>
+              </TouchableOpacity>
             </View>
           </Surface>
 
           <View style={styles.statsRow}>
             {STATS.map((item) => (
-              <Surface key={item.label} style={styles.statCard} elevation={0}>
+              <View key={item.label} style={styles.statItem}>
                 <Text style={styles.statValue}>{item.value}</Text>
                 <Text style={styles.statLabel}>{item.label}</Text>
-              </Surface>
+              </View>
             ))}
           </View>
         </ScrollView>
@@ -105,93 +103,121 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   safeArea: { flex: 1, backgroundColor: theme.colors.background },
   screen: { flex: 1, backgroundColor: theme.colors.background },
-  content: { padding: theme.spacing.md, paddingBottom: theme.spacing.xxl, gap: theme.spacing.md },
-  brandStrip: {
-    borderRadius: theme.radius.md,
-    paddingVertical: 18,
-    paddingHorizontal: 18,
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: theme.spacing.md,
+    paddingTop: theme.spacing.lg,
+    paddingBottom: theme.spacing.xxl,
+    justifyContent: 'space-between',
+    gap: theme.spacing.md,
   },
-  brandTitle: {
-    color: theme.colors.black,
-    fontSize: 26,
-    fontWeight: '900',
-    letterSpacing: 0.8,
+  heroBlock: {
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    paddingTop: theme.spacing.sm,
+    paddingBottom: theme.spacing.md,
   },
-  brandSubtitle: {
-    color: 'rgba(4,17,10,0.7)',
-    fontSize: 13,
-    marginTop: 4,
-    fontWeight: '600',
-  },
-  heroCard: {
+  logoWrap: {
+    width: 96,
+    height: 96,
+    borderRadius: 24,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.outline,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 10,
+  },
+  logo: {
+    width: 72,
+    height: 72,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
-    gap: theme.spacing.md,
   },
-  eyebrow: {
-    color: theme.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 1.8,
-  },
-  heroTitle: {
+  brandTitle: {
     color: theme.colors.text,
     fontSize: 30,
     lineHeight: 34,
     fontWeight: '900',
+    textAlign: 'center',
   },
-  heroBody: {
+  brandSubtitle: {
     color: theme.colors.textSecondary,
     fontSize: 15,
-    lineHeight: 23,
+    lineHeight: 22,
+    textAlign: 'center',
+    maxWidth: 320,
   },
-  primaryButton: {
-    minHeight: 54,
-    borderRadius: theme.radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-    gap: 10,
+  primaryCard: {
+    minHeight: 156,
+    borderRadius: theme.radius.xl,
+    backgroundColor: theme.colors.accent,
+    padding: theme.spacing.lg,
+    justifyContent: 'space-between',
+    gap: theme.spacing.xs,
   },
-  primaryButtonText: {
+  primaryCardEyebrow: {
+    color: theme.colors.black,
+    fontSize: 12,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 1.4,
+  },
+  primaryCardTitle: {
+    color: theme.colors.black,
+    fontSize: 24,
+    lineHeight: 28,
+    fontWeight: '900',
+  },
+  primaryCardBody: {
     color: theme.colors.black,
     fontSize: 15,
-    fontWeight: '900',
-    letterSpacing: 0.3,
+    lineHeight: 22,
+    fontWeight: '600',
   },
-  joinCard: {
-    borderRadius: theme.radius.md,
+  secondaryCard: {
+    minHeight: 184,
+    borderRadius: theme.radius.xl,
+    backgroundColor: theme.colors.subtleBg,
     borderWidth: 1,
     borderColor: theme.colors.outline,
-    backgroundColor: theme.colors.surfaceSoft,
-    padding: theme.spacing.md,
+    padding: theme.spacing.lg,
     gap: theme.spacing.sm,
   },
-  joinLabel: {
-    color: theme.colors.textSecondary,
+  secondaryCardEyebrow: {
+    color: theme.colors.textMuted,
     fontSize: 12,
-    letterSpacing: 1.6,
-    fontWeight: '700',
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 1.4,
   },
-  joinRow: { flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'center' },
+  secondaryCardTitle: {
+    color: theme.colors.text,
+    fontSize: 24,
+    lineHeight: 28,
+    fontWeight: '900',
+  },
+  secondaryCardBody: {
+    color: theme.colors.textSecondary,
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  joinRow: {
+    flexDirection: 'row',
+    gap: theme.spacing.sm,
+    alignItems: 'center',
+    marginTop: theme.spacing.xs,
+  },
   codeInputWrap: {
     flex: 1,
     minHeight: 50,
-    borderRadius: theme.radius.pill,
+    borderRadius: theme.radius.md,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.outline,
     paddingHorizontal: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    justifyContent: 'center',
   },
   codeInput: {
-    flex: 1,
     color: theme.colors.text,
     fontSize: 15,
     fontWeight: '800',
@@ -201,40 +227,42 @@ const styles = StyleSheet.create({
   joinButton: {
     minHeight: 50,
     paddingHorizontal: 18,
-    borderRadius: theme.radius.pill,
+    borderRadius: theme.radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.accentBg,
+    backgroundColor: theme.colors.subtleBg,
     borderWidth: 1,
-    borderColor: theme.colors.accent,
+    borderColor: theme.colors.outline,
   },
   joinButtonDisabled: {
     opacity: 0.45,
   },
   joinButtonText: {
-    color: theme.colors.accent,
+    color: theme.colors.text,
     fontWeight: '900',
     fontSize: 14,
   },
   statsRow: {
     flexDirection: 'row',
-    gap: theme.spacing.sm,
+    justifyContent: 'space-between',
+    alignItems: 'stretch',
+    paddingTop: theme.spacing.sm,
   },
-  statCard: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.outline,
-    borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
+  statItem: {
+    flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    gap: 4,
   },
   statValue: {
     color: theme.colors.accent,
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '900',
   },
   statLabel: {
     color: theme.colors.textSecondary,
-    marginTop: 4,
-    fontSize: 13,
+    fontSize: 12,
+    textAlign: 'center',
+    lineHeight: 16,
   },
 });

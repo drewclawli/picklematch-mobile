@@ -45,22 +45,24 @@ export function SessionScreen({ navigation, route }: NativeStackScreenProps<Root
           {activeTab === 'Wrap' ? <WrapScreen navigation={{ navigate: setActiveTab }} /> : null}
         </View>
 
-        <View style={styles.tabBar}>
-          {TABS.map((tab) => {
-            const active = activeTab === tab.key;
-            return (
-              <TouchableOpacity key={tab.key} style={styles.tabButton} onPress={() => setActiveTab(tab.key)}>
-                <View style={[styles.tabInner, active && styles.tabInnerActive]}>
-                  <MaterialCommunityIcons
-                    name={tab.icon}
-                    size={18}
-                    color={active ? theme.colors.accent : theme.colors.textMuted}
-                  />
-                  <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.key}</Text>
-                </View>
-              </TouchableOpacity>
-            );
-          })}
+        <View style={styles.tabBarWrap}>
+          <View style={styles.tabBar}>
+            {TABS.map((tab) => {
+              const active = activeTab === tab.key;
+              return (
+                <TouchableOpacity key={tab.key} style={styles.tabButton} onPress={() => setActiveTab(tab.key)}>
+                  <View style={[styles.tabInner, active && styles.tabInnerActive]}>
+                    <MaterialCommunityIcons
+                      name={tab.icon}
+                      size={18}
+                      color={active ? theme.colors.black : theme.colors.textMuted}
+                    />
+                    <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.key}</Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
       </View>
     </SafeAreaView>
@@ -71,28 +73,32 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.background },
   container: { flex: 1, backgroundColor: theme.colors.background },
   content: { flex: 1 },
+  tabBarWrap: {
+    paddingHorizontal: theme.spacing.md,
+    paddingTop: 8,
+    paddingBottom: 10,
+    backgroundColor: theme.colors.background,
+  },
   tabBar: {
     flexDirection: 'row',
     backgroundColor: theme.colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.outline,
-    paddingHorizontal: 8,
-    paddingTop: 8,
-    paddingBottom: 10,
+    borderWidth: 1,
+    borderColor: theme.colors.outline,
+    borderRadius: theme.radius.xl,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
   },
   tabButton: { flex: 1 },
   tabInner: {
-    minHeight: 58,
-    borderRadius: theme.radius.md,
+    minHeight: 52,
+    borderRadius: 17.6,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: 3,
   },
   tabInnerActive: {
-    backgroundColor: theme.colors.accentBg,
-    borderWidth: 1,
-    borderColor: theme.colors.accent,
+    backgroundColor: theme.colors.accent,
   },
   tabText: { color: theme.colors.textMuted, fontSize: 12, fontWeight: '700' },
-  tabTextActive: { color: theme.colors.accent, fontWeight: '900' },
+  tabTextActive: { color: theme.colors.black, fontWeight: '900' },
 });
