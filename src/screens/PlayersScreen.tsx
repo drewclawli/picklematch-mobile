@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Surface, Text } from 'react-native-paper';
 
 import { useGame } from '../context/GameContext';
@@ -189,9 +190,10 @@ export function PlayersScreen({ navigation, goBack }: PlayersScreenProps) {
           activeOpacity={0.92}
           disabled={!ready}
           onPress={() => void startOrUpdateSession().then(() => navigation.navigate('Courts'))}
-          style={[styles.primaryButton, !ready && styles.disabledButton]}
         >
-          <Text style={styles.primaryButtonText}>Start the games! 🏓</Text>
+          <LinearGradient colors={['#a3e635', '#34d399']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[styles.primaryButton, !ready && styles.disabledButton]}>
+            <Text style={styles.primaryButtonText}>Start the games! 🏓</Text>
+          </LinearGradient>
         </TouchableOpacity>
       </View>
     </ScrollView>

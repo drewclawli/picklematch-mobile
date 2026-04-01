@@ -3,6 +3,7 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from 'react-native-paper';
 
 import { useGame } from '../context/GameContext';
@@ -49,16 +50,31 @@ export function SessionScreen({ navigation, route }: NativeStackScreenProps<Root
           <View style={styles.tabBar}>
             {TABS.map((tab) => {
               const active = activeTab === tab.key;
+              const content = (
+                <>
+                  <MaterialCommunityIcons
+                    name={tab.icon}
+                    size={18}
+                    color={active ? theme.colors.black : 'rgba(255,255,255,0.45)'}
+                  />
+                  <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.key}</Text>
+                </>
+              );
+
               return (
-                <TouchableOpacity key={tab.key} style={styles.tabButton} onPress={() => setActiveTab(tab.key)}>
-                  <View style={[styles.tabInner, active && styles.tabInnerActive]}>
-                    <MaterialCommunityIcons
-                      name={tab.icon}
-                      size={18}
-                      color={active ? theme.colors.black : theme.colors.textMuted}
-                    />
-                    <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.key}</Text>
-                  </View>
+                <TouchableOpacity key={tab.key} style={styles.tabButton} onPress={() => setActiveTab(tab.key)} activeOpacity={0.92}>
+                  {active ? (
+                    <LinearGradient
+                      colors={['#a3e635', '#34d399']}
+                      start={{ x: 0, y: 0.5 }}
+                      end={{ x: 1, y: 0.5 }}
+                      style={[styles.tabInner, styles.tabInnerActive]}
+                    >
+                      {content}
+                    </LinearGradient>
+                  ) : (
+                    <View style={styles.tabInner}>{content}</View>
+                  )}
                 </TouchableOpacity>
               );
             })}
@@ -81,24 +97,27 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.surface,
+    backgroundColor: 'rgba(2,6,23,0.92)',
     borderWidth: 1,
-    borderColor: theme.colors.outline,
-    borderRadius: theme.radius.xl,
-    paddingHorizontal: 6,
-    paddingVertical: 6,
+    borderColor: 'rgba(255,255,255,0.12)',
+    borderRadius: 28,
+    padding: 8,
   },
   tabButton: { flex: 1 },
   tabInner: {
-    minHeight: 52,
+    minHeight: 48,
     borderRadius: 17.6,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
   },
   tabInnerActive: {
-    backgroundColor: theme.colors.accent,
+    shadowColor: 'rgba(132,204,22,0.35)',
+    shadowOpacity: 1,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
   },
-  tabText: { color: theme.colors.textMuted, fontSize: 12, fontWeight: '700' },
-  tabTextActive: { color: theme.colors.black, fontWeight: '900' },
+  tabText: { color: 'rgba(255,255,255,0.45)', fontSize: 11, fontWeight: '600' },
+  tabTextActive: { color: '#020617' },
 });

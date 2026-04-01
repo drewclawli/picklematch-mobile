@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Surface, Text } from 'react-native-paper';
 
 import { useGame } from '../context/GameContext';
@@ -84,8 +85,10 @@ export function WrapScreen({ navigation }: any) {
       </Surface>
 
       <View style={styles.footerRow}>
-        <TouchableOpacity activeOpacity={0.92} style={styles.primaryButton} onPress={() => Alert.alert('CSV preview', csvText || 'No standings yet.') }>
-          <Text style={styles.primaryButtonText}>Export CSV</Text>
+        <TouchableOpacity activeOpacity={0.92} onPress={() => Alert.alert('CSV preview', csvText || 'No standings yet.') }>
+          <LinearGradient colors={['#a3e635', '#34d399']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.primaryButton}>
+            <Text style={styles.primaryButtonText}>Export CSV</Text>
+          </LinearGradient>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.resetButton}

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Surface, Text } from 'react-native-paper';
 
 import { theme } from '../theme';
@@ -29,72 +30,111 @@ export function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView
-        behavior={Platform.select({ ios: 'padding', android: undefined })}
-        style={styles.flex}
-      >
-        <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <View style={styles.heroBlock}>
-            <View style={styles.logoWrap}>
-              <Image source={logo} style={styles.logo} resizeMode="contain" />
-            </View>
-            <Text style={styles.brandTitle}>PickleballMatch.fun</Text>
-            <Text style={styles.brandSubtitle}>Run your club night with the same clean live flow as the web app.</Text>
-          </View>
+      <View style={styles.gradientShell}>
+        <LinearGradient
+          pointerEvents="none"
+          colors={['rgba(16,185,129,0.18)', 'rgba(16,185,129,0.08)', 'transparent']}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={styles.topGlow}
+        />
+        <LinearGradient
+          pointerEvents="none"
+          colors={['rgba(6,82,99,0.18)', 'rgba(6,82,99,0.08)', 'transparent']}
+          start={{ x: 1, y: 0 }}
+          end={{ x: 0.2, y: 1 }}
+          style={styles.rightGlow}
+        />
 
-          <TouchableOpacity
-            activeOpacity={0.92}
-            onPress={() => navigation.navigate('Session', { mode: 'create' })}
-          >
-            <Surface style={styles.primaryCard} elevation={0}>
-              <Text style={styles.primaryCardEyebrow}>Start fresh</Text>
-              <Text style={styles.primaryCardTitle}>CREATE A SESSION</Text>
-              <Text style={styles.primaryCardBody}>Build tonight&apos;s courts, players, and rotations in seconds.</Text>
-            </Surface>
-          </TouchableOpacity>
-
-          <Surface style={styles.secondaryCard} elevation={0}>
-            <Text style={styles.secondaryCardEyebrow}>Jump back in</Text>
-            <Text style={styles.secondaryCardTitle}>JOIN WITH A CODE</Text>
-            <Text style={styles.secondaryCardBody}>Enter a game code to sync into an existing live session.</Text>
-
-            <View style={styles.joinRow}>
-              <View style={styles.codeInputWrap}>
-                <TextInput
-                  value={sessionCode}
-                  onChangeText={(value) =>
-                    setSessionCode(value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))
-                  }
-                  placeholder="ENTER CODE"
-                  placeholderTextColor={theme.colors.textMuted}
-                  autoCapitalize="characters"
-                  autoCorrect={false}
-                  style={styles.codeInput}
-                  maxLength={6}
-                  selectionColor={theme.colors.accent}
-                />
+        <KeyboardAvoidingView
+          behavior={Platform.select({ ios: 'padding', android: undefined })}
+          style={styles.flex}
+        >
+          <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <View style={styles.heroBlock}>
+              <View style={styles.headerRow}>
+                <View style={styles.logoWrap}>
+                  <Image source={logo} style={styles.logo} resizeMode="contain" />
+                </View>
+                <View style={styles.headerTextBlock}>
+                  <Text style={styles.eyebrow}>Live club session</Text>
+                  <Text style={styles.brandTitle}>PickleballMatch.fun</Text>
+                </View>
               </View>
-              <TouchableOpacity
-                activeOpacity={0.92}
-                style={[styles.joinButton, sessionCode.length < 4 && styles.joinButtonDisabled]}
-                disabled={sessionCode.length < 4}
-                onPress={() => navigation.navigate('Session', { mode: 'join', code: sessionCode })}
+
+              <Text style={styles.brandSubtitle}>Run your club night with the same clean live flow as the web app.</Text>
+
+              <View style={styles.codeBadge}>
+                <Text style={styles.codeBadgeText}>Join code</Text>
+                <Text style={styles.codeBadgeCode}> MOBILE</Text>
+              </View>
+            </View>
+
+            <TouchableOpacity
+              activeOpacity={0.92}
+              onPress={() => navigation.navigate('Session', { mode: 'create' })}
+            >
+              <LinearGradient
+                colors={['#a3e635', '#34d399']}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={styles.primaryCard}
               >
-                <Text style={styles.joinButtonText}>JOIN</Text>
-              </TouchableOpacity>
-            </View>
-          </Surface>
+                <Text style={styles.primaryCardEyebrow}>Start fresh</Text>
+                <Text style={styles.primaryCardTitle}>CREATE A SESSION</Text>
+                <Text style={styles.primaryCardBody}>Build tonight&apos;s courts, players, and rotations in seconds.</Text>
+              </LinearGradient>
+            </TouchableOpacity>
 
-          <View style={styles.statsRow}>
-            {STATS.map((item) => (
-              <View key={item.label} style={styles.statItem}>
-                <Text style={styles.statValue}>{item.value}</Text>
-                <Text style={styles.statLabel}>{item.label}</Text>
+            <Surface style={styles.secondaryCard} elevation={0}>
+              <Text style={styles.secondaryCardEyebrow}>Jump back in</Text>
+              <Text style={styles.secondaryCardTitle}>JOIN WITH A CODE</Text>
+              <Text style={styles.secondaryCardBody}>Enter a game code to sync into an existing live session.</Text>
+
+              <View style={styles.joinRow}>
+                <View style={styles.codeInputWrap}>
+                  <TextInput
+                    value={sessionCode}
+                    onChangeText={(value) =>
+                      setSessionCode(value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))
+                    }
+                    placeholder="ENTER CODE"
+                    placeholderTextColor={theme.colors.textMuted}
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    style={styles.codeInput}
+                    maxLength={6}
+                    selectionColor={theme.colors.accent}
+                  />
+                </View>
+                <TouchableOpacity
+                  activeOpacity={0.92}
+                  style={[styles.joinButton, sessionCode.length < 4 && styles.joinButtonDisabled]}
+                  disabled={sessionCode.length < 4}
+                  onPress={() => navigation.navigate('Session', { mode: 'join', code: sessionCode })}
+                >
+                  <Text style={styles.joinButtonText}>JOIN</Text>
+                </TouchableOpacity>
               </View>
-            ))}
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+            </Surface>
+
+            <View style={styles.statsRow}>
+              {STATS.map((item) => (
+                <LinearGradient
+                  key={item.label}
+                  colors={item.label === 'Setup time' ? ['rgba(15,23,42,0.92)', 'rgba(6,78,59,0.3)'] : ['rgba(15,23,42,0.88)', 'rgba(2,6,23,0.78)']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.statItem}
+                >
+                  <Text style={styles.statLabel}>{item.label}</Text>
+                  <Text style={styles.statValue}>{item.value}</Text>
+                </LinearGradient>
+              ))}
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </View>
     </SafeAreaView>
   );
 }
@@ -102,7 +142,24 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   safeArea: { flex: 1, backgroundColor: theme.colors.background },
-  screen: { flex: 1, backgroundColor: theme.colors.background },
+  gradientShell: { flex: 1, backgroundColor: theme.colors.background },
+  topGlow: {
+    position: 'absolute',
+    top: -24,
+    left: 36,
+    right: 36,
+    height: 220,
+    borderRadius: 180,
+  },
+  rightGlow: {
+    position: 'absolute',
+    top: 12,
+    right: -36,
+    width: 220,
+    height: 180,
+    borderRadius: 180,
+  },
+  screen: { flex: 1, backgroundColor: 'transparent' },
   content: {
     flexGrow: 1,
     paddingHorizontal: theme.spacing.md,
@@ -112,55 +169,88 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   heroBlock: {
-    alignItems: 'center',
     gap: theme.spacing.sm,
     paddingTop: theme.spacing.sm,
     paddingBottom: theme.spacing.md,
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  headerTextBlock: {
+    flex: 1,
+    gap: 2,
+  },
   logoWrap: {
-    width: 96,
-    height: 96,
-    borderRadius: 24,
-    backgroundColor: theme.colors.surface,
+    width: 40,
+    height: 40,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.06)',
     borderWidth: 1,
-    borderColor: theme.colors.outline,
+    borderColor: 'rgba(255,255,255,0.10)',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 10,
+    overflow: 'hidden',
   },
   logo: {
-    width: 72,
-    height: 72,
-    borderRadius: theme.radius.lg,
+    width: 40,
+    height: 40,
+    borderRadius: 16,
+  },
+  eyebrow: {
+    color: 'rgba(255,255,255,0.45)',
+    fontSize: 10,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 2.4,
   },
   brandTitle: {
     color: theme.colors.text,
-    fontSize: 30,
-    lineHeight: 34,
-    fontWeight: '900',
-    textAlign: 'center',
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: '600',
   },
   brandSubtitle: {
     color: theme.colors.textSecondary,
     fontSize: 15,
     lineHeight: 22,
-    textAlign: 'center',
     maxWidth: 320,
+  },
+  codeBadge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 9999,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.10)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  codeBadgeText: {
+    color: theme.colors.text,
+    fontSize: 14,
+  },
+  codeBadgeCode: {
+    color: '#bef264',
+    fontSize: 14,
+    fontWeight: '600',
+    fontFamily: Platform.select({ ios: 'Courier', android: 'monospace', default: 'monospace' }),
   },
   primaryCard: {
     minHeight: 156,
-    borderRadius: theme.radius.xl,
-    backgroundColor: theme.colors.accent,
+    borderRadius: 22,
     padding: theme.spacing.lg,
     justifyContent: 'space-between',
     gap: theme.spacing.xs,
   },
   primaryCardEyebrow: {
     color: theme.colors.black,
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 10,
+    fontWeight: '700',
     textTransform: 'uppercase',
-    letterSpacing: 1.4,
+    letterSpacing: 1.8,
   },
   primaryCardTitle: {
     color: theme.colors.black,
@@ -176,25 +266,25 @@ const styles = StyleSheet.create({
   },
   secondaryCard: {
     minHeight: 184,
-    borderRadius: theme.radius.xl,
-    backgroundColor: theme.colors.subtleBg,
+    borderRadius: 22,
+    backgroundColor: 'rgba(2,6,23,0.8)',
     borderWidth: 1,
-    borderColor: theme.colors.outline,
-    padding: theme.spacing.lg,
+    borderColor: 'rgba(255,255,255,0.06)',
+    padding: theme.spacing.md,
     gap: theme.spacing.sm,
   },
   secondaryCardEyebrow: {
-    color: theme.colors.textMuted,
-    fontSize: 12,
-    fontWeight: '800',
+    color: 'rgba(255,255,255,0.45)',
+    fontSize: 10,
+    fontWeight: '600',
     textTransform: 'uppercase',
-    letterSpacing: 1.4,
+    letterSpacing: 1.8,
   },
   secondaryCardTitle: {
     color: theme.colors.text,
-    fontSize: 24,
-    lineHeight: 28,
-    fontWeight: '900',
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: '600',
   },
   secondaryCardBody: {
     color: theme.colors.textSecondary,
@@ -209,11 +299,11 @@ const styles = StyleSheet.create({
   },
   codeInputWrap: {
     flex: 1,
-    minHeight: 50,
+    minHeight: 44,
     borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: 'rgba(255,255,255,0.06)',
     borderWidth: 1,
-    borderColor: theme.colors.outline,
+    borderColor: 'rgba(255,255,255,0.10)',
     paddingHorizontal: 16,
     justifyContent: 'center',
   },
@@ -225,44 +315,52 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   joinButton: {
-    minHeight: 50,
+    minHeight: 44,
     paddingHorizontal: 18,
     borderRadius: theme.radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.subtleBg,
+    backgroundColor: 'rgba(255,255,255,0.06)',
     borderWidth: 1,
-    borderColor: theme.colors.outline,
+    borderColor: 'rgba(255,255,255,0.10)',
   },
   joinButtonDisabled: {
     opacity: 0.45,
   },
   joinButtonText: {
     color: theme.colors.text,
-    fontWeight: '900',
+    fontWeight: '700',
     fontSize: 14,
   },
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'stretch',
+    gap: 8,
     paddingTop: theme.spacing.sm,
   },
   statItem: {
     flex: 1,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    padding: 12,
     alignItems: 'center',
-    paddingHorizontal: 6,
+    justifyContent: 'center',
     gap: 4,
   },
-  statValue: {
-    color: theme.colors.accent,
-    fontSize: 22,
-    fontWeight: '900',
-  },
   statLabel: {
-    color: theme.colors.textSecondary,
-    fontSize: 12,
+    color: 'rgba(255,255,255,0.5)',
+    fontSize: 10,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 1.8,
     textAlign: 'center',
-    lineHeight: 16,
+  },
+  statValue: {
+    color: theme.colors.text,
+    marginTop: 4,
+    fontSize: 20,
+    fontWeight: '600',
   },
 });

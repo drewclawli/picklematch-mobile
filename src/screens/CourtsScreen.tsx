@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
-import { Surface, Text } from 'react-native-paper';
+import { Alert, FlatList, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Text } from 'react-native-paper';
 
 import { useGame } from '../context/GameContext';
 import { theme } from '../theme';
@@ -41,40 +42,62 @@ export function CourtsScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Surface style={styles.headerStrip} elevation={0}>
+      <View style={styles.headerStrip}>
         <View style={styles.headerTopRow}>
-          <View style={styles.codeBlock}>
-            <Text style={styles.codeLabel}>Game code</Text>
-            <Text style={styles.codeValue}>{gameCode || 'SESSION'}</Text>
+          <View style={styles.headerIdentity}>
+            <View style={styles.logoBox}>
+              <Text style={styles.logoText}>PM</Text>
+            </View>
+            <View style={styles.codeBlock}>
+              <Text style={styles.codeLabel}>Game code</Text>
+              <Text style={styles.headerTitle}>Live courts</Text>
+            </View>
           </View>
           <View style={styles.headerActions}>
-            <TouchableOpacity style={styles.shareButton}>
+            <TouchableOpacity style={styles.shareButton} activeOpacity={0.92}>
               <Text style={styles.shareButtonText}>Share</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.playingButton}>
-              <Text style={styles.playingButtonText}>I&apos;m playing</Text>
             </TouchableOpacity>
           </View>
         </View>
-        <Text style={styles.headerMeta}>{players.length} players live in this session</Text>
-      </Surface>
 
-      <Surface style={styles.statsBar} elevation={0}>
-        <View style={styles.statItem}>
-          <Text style={styles.statLabel}>Live:</Text>
+        <View style={styles.sessionInfoCard}>
+          <View style={styles.sessionInfoTop}>
+            <LinearGradient colors={['#a3e635', '#34d399']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.liveBadge}>
+              <Text style={styles.liveBadgeText}>Live</Text>
+            </LinearGradient>
+            <View style={styles.metaPill}>
+              <Text style={styles.metaPillText}>{players.length} players</Text>
+            </View>
+            <View style={styles.metaPill}>
+              <Text style={styles.metaPillText}>{gameCode || 'SESSION'}</Text>
+            </View>
+          </View>
+
+          <View style={styles.sessionActionRow}>
+            <TouchableOpacity style={styles.secondaryActionButton} activeOpacity={0.92}>
+              <Text style={styles.secondaryActionText}>Feedback</Text>
+            </TouchableOpacity>
+            <LinearGradient colors={['#a3e635', '#34d399']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.primaryActionButton}>
+              <Text style={styles.primaryActionText}>I&apos;m playing</Text>
+            </LinearGradient>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.statsRow}>
+        <LinearGradient colors={['rgba(15,23,42,0.88)', 'rgba(2,6,23,0.78)']} style={styles.statCard}>
+          <Text style={styles.statLabel}>Live</Text>
           <Text style={styles.statValue}>{counts.live}</Text>
-        </View>
-        <Text style={styles.statDivider}>|</Text>
-        <View style={styles.statItem}>
-          <Text style={styles.statLabel}>Next:</Text>
+        </LinearGradient>
+        <LinearGradient colors={['rgba(15,23,42,0.88)', 'rgba(2,6,23,0.78)']} style={styles.statCard}>
+          <Text style={styles.statLabel}>Next</Text>
           <Text style={styles.statValue}>{counts.next}</Text>
-        </View>
-        <Text style={styles.statDivider}>|</Text>
-        <View style={styles.statItem}>
-          <Text style={styles.statLabel}>Done:</Text>
+        </LinearGradient>
+        <LinearGradient colors={['rgba(15,23,42,0.92)', 'rgba(6,78,59,0.3)']} style={styles.statCard}>
+          <Text style={styles.statLabel}>Done</Text>
           <Text style={styles.statValue}>{counts.done}</Text>
-        </View>
-      </Surface>
+        </LinearGradient>
+      </View>
 
       {gameConfig.courtConfigs.map((config) => {
         const courtNumber = config.courtNumber;
@@ -84,7 +107,13 @@ export function CourtsScreen() {
         const doneCount = queue.filter((m) => matchScores.has(m.id)).length;
 
         return (
-          <Surface key={courtNumber} style={styles.courtCard} elevation={0}>
+          <LinearGradient
+            key={courtNumber}
+            colors={['rgba(15,23,42,0.92)', 'rgba(15,23,42,0.90)', 'rgba(2,6,23,0.85)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.courtCard}
+          >
             <View style={styles.courtHeader}>
               <View>
                 <Text style={styles.courtTitle}>Court {courtNumber}</Text>
@@ -106,7 +135,12 @@ export function CourtsScreen() {
                 team2: live.score?.team2?.toString() ?? '',
               };
               return (
-                <View style={styles.scoreEntry}>
+                <LinearGradient
+                  colors={['rgba(15,23,42,0.96)', 'rgba(17,94,89,0.9)', 'rgba(15,23,42,0.98)']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.scoreEntry}
+                >
                   <View style={styles.scoreRow}>
                     <Text style={styles.scoreTeamName}>{teamLabel(live.team1)}</Text>
                     <TextInput
@@ -129,10 +163,12 @@ export function CourtsScreen() {
                       onChangeText={(value) => updateDraft(live.id, 'team2', value)}
                     />
                   </View>
-                  <TouchableOpacity activeOpacity={0.92} style={styles.confirmButton} onPress={() => void confirmScore(live.id)}>
-                    <Text style={styles.confirmButtonText}>Confirm & next</Text>
+                  <TouchableOpacity activeOpacity={0.92} onPress={() => void confirmScore(live.id)}>
+                    <LinearGradient colors={['#a3e635', '#34d399']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.confirmButton}>
+                      <Text style={styles.confirmButtonText}>Confirm & next</Text>
+                    </LinearGradient>
                   </TouchableOpacity>
-                </View>
+                </LinearGradient>
               );
             })() : null}
 
@@ -140,50 +176,44 @@ export function CourtsScreen() {
               <Text style={styles.emptyText}>No schedule yet. Start the session from the Players tab first.</Text>
             ) : null}
 
-            <View style={styles.queueList}>
-              {queue.map((match) => {
+            <FlatList
+              data={queue}
+              keyExtractor={(match) => match.id}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.queueList}
+              renderItem={({ item: match }) => {
                 const isLive = live?.id === match.id;
                 const isNext = next?.id === match.id;
                 const isDone = matchScores.has(match.id);
 
-                let badgeStyle = styles.badgeLater;
-                let badgeTextStyle = styles.badgeLaterText;
-                let badgeLabel = 'Later';
-                let statusText = 'Scheduled';
-
-                if (isLive) {
-                  badgeStyle = styles.badgeLive;
-                  badgeTextStyle = styles.badgeLiveText;
-                  badgeLabel = 'Live';
-                  statusText = 'Playing now';
-                } else if (isNext) {
-                  badgeStyle = styles.badgeNext;
-                  badgeTextStyle = styles.badgeNextText;
-                  badgeLabel = 'Next';
-                  statusText = 'Up next';
-                } else if (isDone) {
-                  badgeStyle = styles.badgeDone;
-                  badgeTextStyle = styles.badgeDoneText;
-                  badgeLabel = 'Done';
-                  statusText = 'Reported';
-                }
-
                 return (
-                  <View key={match.id} style={styles.queueItem}>
+                  <View
+                    style={[
+                      styles.queueItem,
+                      isLive && styles.queueItemLive,
+                      isNext && styles.queueItemNext,
+                      !isLive && !isNext && styles.queueItemLater,
+                      isDone && !isLive && !isNext && styles.queueItemDone,
+                    ]}
+                  >
                     <View style={styles.queueTopRow}>
-                      <View style={[styles.queueBadge, badgeStyle]}>
-                        <Text style={badgeTextStyle}>{badgeLabel}</Text>
+                      <View style={[styles.queueBadge, isLive ? styles.badgeLive : isNext ? styles.badgeNext : isDone ? styles.badgeDone : styles.badgeLater]}>
+                        <Text style={[styles.queueBadgeText, isLive ? styles.badgeLiveText : isNext ? styles.badgeNextText : isDone ? styles.badgeDoneText : styles.badgeLaterText]}>
+                          {isLive ? 'Live' : isNext ? 'Next' : isDone ? 'Done' : 'Later'}
+                        </Text>
                       </View>
-                      <Text style={styles.queueMatchId}>Match {match.id.replace(/[^0-9]/g, '').slice(-2) || match.id}</Text>
+                      <Text style={styles.queueMatchId}>#{match.id.replace(/[^0-9]/g, '').slice(-2) || match.id}</Text>
                     </View>
-                    <Text style={styles.queueTeam}>{teamLabel(match.team1)}</Text>
-                    <Text style={styles.queueTeam}>{teamLabel(match.team2)}</Text>
-                    <Text style={styles.queueStatus}>{statusText}</Text>
+                    <Text style={styles.queueTeam} numberOfLines={2}>{teamLabel(match.team1)}</Text>
+                    <Text style={styles.queueTeam} numberOfLines={2}>{teamLabel(match.team2)}</Text>
+                    <Text style={styles.queueStatus}>{isLive ? 'Playing now' : isNext ? 'Up next' : isDone ? 'Reported' : 'Scheduled'}</Text>
                   </View>
                 );
-              })}
-            </View>
-          </Surface>
+              }}
+              ListEmptyComponent={<Text style={styles.emptyText}>No matches scheduled for this court yet.</Text>}
+            />
+          </LinearGradient>
         );
       })}
     </ScrollView>
@@ -193,161 +223,215 @@ export function CourtsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
   content: { padding: theme.spacing.md, paddingBottom: theme.spacing.xxl, gap: theme.spacing.md },
-  headerStrip: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.outline,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
-    gap: theme.spacing.sm,
-  },
+  headerStrip: { gap: 12 },
   headerTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    gap: theme.spacing.sm,
+    gap: 12,
   },
-  codeBlock: { flex: 1, gap: 4 },
+  headerIdentity: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  logoBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.10)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoText: { color: theme.colors.text, fontSize: 12, fontWeight: '700' },
+  codeBlock: { gap: 2 },
   codeLabel: {
-    color: theme.colors.textSecondary,
-    fontSize: 12,
+    color: 'rgba(255,255,255,0.45)',
+    fontSize: 10,
     textTransform: 'uppercase',
-    letterSpacing: 1.6,
-    fontWeight: '700',
+    letterSpacing: 1.8,
+    fontWeight: '600',
   },
-  codeValue: { color: theme.colors.accent, fontSize: 28, fontWeight: '900' },
-  headerActions: { flexDirection: 'row', gap: theme.spacing.sm },
+  headerTitle: { color: theme.colors.text, fontSize: 16, fontWeight: '600' },
+  headerActions: { flexDirection: 'row', gap: 8 },
   shareButton: {
-    minHeight: 42,
-    paddingHorizontal: 16,
-    borderRadius: theme.radius.md,
+    minHeight: 36,
+    paddingHorizontal: 12,
+    borderRadius: 10,
     borderWidth: 1,
-    borderColor: theme.colors.outline,
+    borderColor: 'rgba(255,255,255,0.10)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.subtleBg,
   },
-  shareButtonText: { color: theme.colors.text, fontSize: 14, fontWeight: '800' },
-  playingButton: {
-    minHeight: 42,
-    paddingHorizontal: 16,
-    borderRadius: theme.radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.colors.accent,
+  shareButtonText: { color: theme.colors.text, fontSize: 14, fontWeight: '600' },
+  sessionInfoCard: {
+    borderRadius: 22,
+    borderBottomWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(2,6,23,0.8)',
+    padding: 12,
+    gap: 12,
   },
-  playingButtonText: { color: theme.colors.black, fontSize: 14, fontWeight: '900' },
-  headerMeta: { color: theme.colors.textSecondary, fontSize: 13, fontWeight: '600' },
-  statsBar: {
-    backgroundColor: theme.colors.surface,
+  sessionInfoTop: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
+  liveBadge: {
+    borderRadius: 9999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  liveBadgeText: { color: '#020617', fontSize: 11, fontWeight: '600' },
+  metaPill: {
+    borderRadius: 9999,
     borderWidth: 1,
-    borderColor: theme.colors.outline,
-    borderRadius: theme.radius.lg,
-    paddingVertical: theme.spacing.md,
-    paddingHorizontal: theme.spacing.lg,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
+    borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
   },
-  statItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  statLabel: { color: theme.colors.textSecondary, fontSize: 15, fontWeight: '700' },
-  statValue: { color: theme.colors.accent, fontSize: 18, fontWeight: '900' },
-  statDivider: { color: theme.colors.textMuted, fontSize: 16, fontWeight: '700' },
+  metaPillText: { color: 'rgba(255,255,255,0.75)', fontSize: 13, fontWeight: '500' },
+  sessionActionRow: { flexDirection: 'row', gap: 8 },
+  secondaryActionButton: {
+    minHeight: 40,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.10)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryActionText: { color: theme.colors.text, fontSize: 14, fontWeight: '600' },
+  primaryActionButton: {
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryActionText: { color: '#020617', fontSize: 14, fontWeight: '600' },
+  statsRow: { flexDirection: 'row', gap: 8 },
+  statCard: {
+    flex: 1,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    padding: 12,
+    alignItems: 'center',
+  },
+  statLabel: {
+    color: 'rgba(255,255,255,0.5)',
+    fontSize: 10,
+    textTransform: 'uppercase',
+    letterSpacing: 1.8,
+    fontWeight: '600',
+  },
+  statValue: { marginTop: 4, color: theme.colors.text, fontSize: 20, fontWeight: '600' },
   courtCard: {
-    backgroundColor: theme.colors.surface,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: theme.colors.outline,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
-    gap: theme.spacing.md,
+    borderColor: 'rgba(255,255,255,0.08)',
+    padding: 16,
+    gap: 16,
   },
   courtHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
-  courtTitle: { color: theme.colors.text, fontSize: 22, fontWeight: '900' },
-  courtSubtitle: { color: theme.colors.textSecondary, fontSize: 14, marginTop: 2, fontWeight: '600' },
+  courtTitle: { color: theme.colors.text, fontSize: 20, fontWeight: '600' },
+  courtSubtitle: { color: 'rgba(255,255,255,0.75)', fontSize: 14, marginTop: 2 },
   courtHeaderRight: { alignItems: 'flex-end', gap: 6 },
-  courtDone: { color: theme.colors.textSecondary, fontSize: 13, fontWeight: '700' },
+  courtDone: { color: 'rgba(255,255,255,0.75)', fontSize: 13, fontWeight: '600' },
   statusPill: {
     paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: theme.radius.pill,
+    paddingVertical: 6,
+    borderRadius: 9999,
   },
-  statusPillLive: { backgroundColor: theme.colors.liveGreen },
-  statusPillIdle: { backgroundColor: theme.colors.subtleBg, borderWidth: 1, borderColor: theme.colors.outline },
-  statusPillText: { fontSize: 11, fontWeight: '900', textTransform: 'uppercase' },
-  statusPillTextLive: { color: theme.colors.black },
-  statusPillTextIdle: { color: theme.colors.textSecondary },
+  statusPillLive: { backgroundColor: 'rgba(110,231,183,0.1)', borderWidth: 1, borderColor: 'rgba(110,231,183,0.25)' },
+  statusPillIdle: { backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  statusPillText: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase' },
+  statusPillTextLive: { color: '#bef264' },
+  statusPillTextIdle: { color: 'rgba(255,255,255,0.75)' },
   scoreEntry: {
-    backgroundColor: theme.colors.subtleBg,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: theme.colors.outline,
-    borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
-    gap: theme.spacing.sm,
+    borderColor: 'rgba(255,255,255,0.08)',
+    padding: 16,
+    gap: 12,
   },
   scoreRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: theme.spacing.sm,
+    gap: 12,
     minHeight: 46,
   },
-  scoreTeamName: { flex: 1, color: theme.colors.text, fontSize: 15, fontWeight: '800' },
+  scoreTeamName: { flex: 1, color: theme.colors.text, fontSize: 15, fontWeight: '600' },
   scoreInput: {
     width: 62,
     height: 44,
-    borderRadius: theme.radius.md,
+    borderRadius: 10,
     borderWidth: 1,
-    borderColor: theme.colors.outline,
-    backgroundColor: theme.colors.surface,
+    borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(2,6,23,0.45)',
     textAlign: 'center',
     color: theme.colors.text,
     fontSize: 20,
-    fontWeight: '900',
+    fontWeight: '600',
   },
   confirmButton: {
-    minHeight: 46,
-    borderRadius: theme.radius.pill,
+    width: '100%',
+    height: 44,
+    borderRadius: 9999,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.accent,
     marginTop: 4,
   },
-  confirmButtonText: { color: theme.colors.black, fontSize: 14, fontWeight: '900' },
-  queueList: { gap: theme.spacing.sm },
+  confirmButtonText: { color: '#020617', fontSize: 16, fontWeight: '600' },
+  queueList: { gap: 8, paddingBottom: 4 },
   queueItem: {
-    backgroundColor: theme.colors.subtleBg,
-    borderRadius: theme.radius.lg,
+    width: 160,
+    borderRadius: 16,
+    padding: 10,
+    gap: 6,
     borderWidth: 1,
-    borderColor: theme.colors.outline,
-    padding: theme.spacing.md,
-    gap: 4,
+  },
+  queueItemLive: {
+    backgroundColor: 'rgba(110,231,183,0.1)',
+    borderColor: 'rgba(110,231,183,0.25)',
+  },
+  queueItemNext: {
+    backgroundColor: 'rgba(252,211,77,0.1)',
+    borderColor: 'rgba(252,211,77,0.25)',
+  },
+  queueItemLater: {
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
+  queueItemDone: {
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderColor: 'rgba(255,255,255,0.08)',
   },
   queueTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   queueBadge: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: theme.radius.pill,
+    borderRadius: 9999,
   },
-  badgeLive: { backgroundColor: theme.colors.liveGreen },
-  badgeLiveText: { color: theme.colors.black, fontSize: 11, fontWeight: '900' },
-  badgeNext: { backgroundColor: theme.colors.blueBadgeBg },
-  badgeNextText: { color: theme.colors.blueBadge, fontSize: 11, fontWeight: '900' },
-  badgeLater: { backgroundColor: theme.colors.surfaceStrong },
-  badgeLaterText: { color: theme.colors.textSecondary, fontSize: 11, fontWeight: '900' },
-  badgeDone: { backgroundColor: theme.colors.accentBgStrong },
-  badgeDoneText: { color: theme.colors.accent, fontSize: 11, fontWeight: '900' },
-  queueMatchId: { color: theme.colors.textMuted, fontSize: 12, fontWeight: '700' },
-  queueTeam: { color: theme.colors.text, fontSize: 15, fontWeight: '700' },
-  queueStatus: { color: theme.colors.textSecondary, fontSize: 12, fontWeight: '600', marginTop: 2 },
-  emptyText: { color: theme.colors.textSecondary, fontSize: 14, lineHeight: 20 },
+  queueBadgeText: { fontSize: 11, fontWeight: '600' },
+  badgeLive: { backgroundColor: 'rgba(110,231,183,0.16)' },
+  badgeLiveText: { color: '#bef264' },
+  badgeNext: { backgroundColor: 'rgba(252,211,77,0.16)' },
+  badgeNextText: { color: '#fcd34d' },
+  badgeLater: { backgroundColor: 'rgba(255,255,255,0.08)' },
+  badgeLaterText: { color: 'rgba(255,255,255,0.75)' },
+  badgeDone: { backgroundColor: 'rgba(163,230,53,0.16)' },
+  badgeDoneText: { color: '#bef264' },
+  queueMatchId: { color: 'rgba(255,255,255,0.45)', fontSize: 12, fontWeight: '600' },
+  queueTeam: { color: theme.colors.text, fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  queueStatus: { color: 'rgba(255,255,255,0.75)', fontSize: 12, marginTop: 4 },
+  emptyText: { color: 'rgba(255,255,255,0.75)', fontSize: 14, lineHeight: 20 },
 });

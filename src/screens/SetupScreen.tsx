@@ -1,5 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Surface, Text } from 'react-native-paper';
 
 import { useGame } from '../context/GameContext';
@@ -18,6 +19,20 @@ type SetupScreenProps = {
 export function SetupScreen({ navigation, goBack }: SetupScreenProps) {
   const { gameConfig, updateConfig } = useGame();
 
+  const renderPill = (label: string, active: boolean, onPress: () => void, extraStyle?: object) => (
+    <TouchableOpacity style={[styles.pillTouch, extraStyle]} onPress={onPress} activeOpacity={0.92}>
+      {active ? (
+        <LinearGradient colors={['#a3e635', '#34d399']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[styles.pill, extraStyle]}>
+          <Text style={[styles.pillText, styles.pillTextActive]}>{label}</Text>
+        </LinearGradient>
+      ) : (
+        <View style={[styles.pill, extraStyle]}>
+          <Text style={styles.pillText}>{label}</Text>
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.title}>Set up your club night</Text>
@@ -28,36 +43,18 @@ export function SetupScreen({ navigation, goBack }: SetupScreenProps) {
         <View style={styles.sectionBlock}>
           <Text style={styles.sectionLabel}>Game duration</Text>
           <View style={styles.pillRow}>
-            {DURATION_OPTIONS.map((duration) => {
-              const active = gameConfig.gameDuration === duration;
-              return (
-                <TouchableOpacity
-                  key={duration}
-                  style={[styles.pill, active && styles.pillActive]}
-                  onPress={() => void updateConfig({ gameDuration: duration })}
-                >
-                  <Text style={[styles.pillText, active && styles.pillTextActive]}>{duration} MIN</Text>
-                </TouchableOpacity>
-              );
-            })}
+            {DURATION_OPTIONS.map((duration) =>
+              renderPill(`${duration} MIN`, gameConfig.gameDuration === duration, () => void updateConfig({ gameDuration: duration })),
+            )}
           </View>
         </View>
 
         <View style={styles.sectionBlock}>
           <Text style={styles.sectionLabel}>Total session time:</Text>
           <View style={styles.pillRow}>
-            {TOTAL_TIME_OPTIONS.map((minutes) => {
-              const active = gameConfig.totalTime === minutes;
-              return (
-                <TouchableOpacity
-                  key={minutes}
-                  style={[styles.pill, active && styles.pillActive]}
-                  onPress={() => void updateConfig({ totalTime: minutes })}
-                >
-                  <Text style={[styles.pillText, active && styles.pillTextActive]}>{minutes} MIN</Text>
-                </TouchableOpacity>
-              );
-            })}
+            {TOTAL_TIME_OPTIONS.map((minutes) =>
+              renderPill(`${minutes} MIN`, gameConfig.totalTime === minutes, () => void updateConfig({ totalTime: minutes })),
+            )}
           </View>
         </View>
       </Surface>
@@ -68,28 +65,23 @@ export function SetupScreen({ navigation, goBack }: SetupScreenProps) {
         <View style={styles.sectionBlock}>
           <Text style={styles.sectionLabel}>Number of courts</Text>
           <View style={styles.pillRow}>
-            {COURT_OPTIONS.map((courtCount) => {
-              const active = gameConfig.courts === courtCount;
-              return (
-                <TouchableOpacity
-                  key={courtCount}
-                  style={[styles.pill, styles.numberPill, active && styles.pillActive]}
-                  onPress={() =>
-                    void updateConfig({
-                      courts: courtCount,
-                      courtConfigs: Array.from({ length: courtCount }, (_, index) =>
-                        gameConfig.courtConfigs[index] ?? {
-                          courtNumber: index + 1,
-                          type: 'doubles' as const,
-                        },
-                      ),
-                    })
-                  }
-                >
-                  <Text style={[styles.pillText, active && styles.pillTextActive]}>{courtCount}</Text>
-                </TouchableOpacity>
-              );
-            })}
+            {COURT_OPTIONS.map((courtCount) =>
+              renderPill(
+                String(courtCount),
+                gameConfig.courts === courtCount,
+                () =>
+                  void updateConfig({
+                    courts: courtCount,
+                    courtConfigs: Array.from({ length: courtCount }, (_, index) =>
+                      gameConfig.courtConfigs[index] ?? {
+                        courtNumber: index + 1,
+                        type: 'doubles' as const,
+                      },
+                    ),
+                  }),
+                styles.numberPill,
+              ),
+            )}
           </View>
         </View>
 
@@ -98,26 +90,19 @@ export function SetupScreen({ navigation, goBack }: SetupScreenProps) {
             <View key={config.courtNumber} style={styles.courtBlock}>
               <Text style={styles.courtLabel}>Court {config.courtNumber}</Text>
               <View style={styles.pillRow}>
-                {TYPE_OPTIONS.map((type) => {
-                  const active = config.type === type;
-                  return (
-                    <TouchableOpacity
-                      key={`${config.courtNumber}-${type}`}
-                      style={[styles.pill, styles.flexPill, active && styles.pillActive]}
-                      onPress={() =>
-                        void updateConfig({
-                          courtConfigs: gameConfig.courtConfigs.map((entry) =>
-                            entry.courtNumber === config.courtNumber ? { ...entry, type } : entry,
-                          ),
-                        })
-                      }
-                    >
-                      <Text style={[styles.pillText, active && styles.pillTextActive]}>
-                        {type === 'doubles' ? 'DOUBLES' : 'SINGLES'}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
+                {TYPE_OPTIONS.map((type) =>
+                  renderPill(
+                    type === 'doubles' ? 'DOUBLES' : 'SINGLES',
+                    config.type === type,
+                    () =>
+                      void updateConfig({
+                        courtConfigs: gameConfig.courtConfigs.map((entry) =>
+                          entry.courtNumber === config.courtNumber ? { ...entry, type } : entry,
+                        ),
+                      }),
+                    styles.flexPill,
+                  ),
+                )}
               </View>
             </View>
           ))}
@@ -125,11 +110,13 @@ export function SetupScreen({ navigation, goBack }: SetupScreenProps) {
       </Surface>
 
       <View style={styles.footerRow}>
-        <TouchableOpacity style={styles.secondaryButton} onPress={goBack}>
+        <TouchableOpacity style={styles.secondaryButton} onPress={goBack} activeOpacity={0.92}>
           <Text style={styles.secondaryButtonText}>Back</Text>
         </TouchableOpacity>
-        <TouchableOpacity activeOpacity={0.92} style={styles.primaryButton} onPress={() => navigation.navigate('Players')}>
-          <Text style={styles.primaryButtonText}>Next: Add players →</Text>
+        <TouchableOpacity activeOpacity={0.92} onPress={() => navigation.navigate('Players')}>
+          <LinearGradient colors={['#a3e635', '#34d399']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.primaryButton}>
+            <Text style={styles.primaryButtonText}>Next: Add players →</Text>
+          </LinearGradient>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -144,22 +131,23 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.outline,
-    borderRadius: theme.radius.xl,
+    borderRadius: 22,
     padding: theme.spacing.lg,
     gap: theme.spacing.lg,
   },
   cardTitle: {
     color: theme.colors.text,
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   sectionBlock: { gap: theme.spacing.sm },
   sectionLabel: { color: theme.colors.textSecondary, fontSize: 14, fontWeight: '700' },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
+  pillTouch: { alignSelf: 'flex-start' },
   pill: {
     minHeight: 42,
     paddingHorizontal: 16,
-    borderRadius: theme.radius.pill,
+    borderRadius: 9999,
     backgroundColor: theme.colors.subtleBg,
     borderWidth: 1,
     borderColor: theme.colors.outline,
@@ -170,10 +158,6 @@ const styles = StyleSheet.create({
     minWidth: 56,
   },
   flexPill: { flex: 1 },
-  pillActive: {
-    backgroundColor: theme.colors.accent,
-    borderColor: theme.colors.accent,
-  },
   pillText: {
     color: theme.colors.text,
     fontSize: 14,
@@ -186,7 +170,7 @@ const styles = StyleSheet.create({
   courtBlock: {
     gap: theme.spacing.sm,
     padding: theme.spacing.md,
-    borderRadius: theme.radius.lg,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: theme.colors.outline,
     backgroundColor: theme.colors.subtleBg,
@@ -196,7 +180,7 @@ const styles = StyleSheet.create({
   secondaryButton: {
     flex: 1,
     minHeight: 52,
-    borderRadius: theme.radius.pill,
+    borderRadius: 9999,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -207,10 +191,9 @@ const styles = StyleSheet.create({
   primaryButton: {
     minHeight: 52,
     paddingHorizontal: 18,
-    borderRadius: theme.radius.pill,
+    borderRadius: 9999,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.accent,
   },
   primaryButtonText: { color: theme.colors.black, fontSize: 15, fontWeight: '900' },
 });
