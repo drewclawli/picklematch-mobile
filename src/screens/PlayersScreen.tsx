@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Surface, Text } from 'react-native-paper';
 
@@ -78,7 +78,18 @@ export function PlayersScreen({ navigation, goBack }: PlayersScreenProps) {
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+    >
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <ScrollView
+          style={styles.screen}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
       <Text style={styles.title}>Who&apos;s playing today?</Text>
 
       <Surface style={styles.card} elevation={0}>
@@ -89,6 +100,8 @@ export function PlayersScreen({ navigation, goBack }: PlayersScreenProps) {
             placeholder="Search players..."
             placeholderTextColor={theme.colors.textMuted}
             style={styles.searchInput}
+            returnKeyType="search"
+            blurOnSubmit
           />
           <TouchableOpacity style={styles.searchButton}>
             <Text style={styles.searchButtonText}>Find</Text>
@@ -130,6 +143,8 @@ export function PlayersScreen({ navigation, goBack }: PlayersScreenProps) {
             placeholder="Type a player name"
             placeholderTextColor={theme.colors.textMuted}
             style={styles.textInput}
+            returnKeyType="done"
+            blurOnSubmit
           />
         </View>
 
@@ -143,6 +158,8 @@ export function PlayersScreen({ navigation, goBack }: PlayersScreenProps) {
             multiline
             textAlignVertical="top"
             style={styles.bulkInput}
+            returnKeyType="done"
+            blurOnSubmit
           />
         </View>
 
@@ -196,7 +213,9 @@ export function PlayersScreen({ navigation, goBack }: PlayersScreenProps) {
           </LinearGradient>
         </TouchableOpacity>
       </View>
-    </ScrollView>
+        </ScrollView>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
   );
 }
 
